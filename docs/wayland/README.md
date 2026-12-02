@@ -1,5 +1,7 @@
 # Native Wayland support
 
+**What's left to test and to do: [STATUS.md](STATUS.md).**
+
 This fork adds a native Wayland backend to laf (`laf/os/wayland`) so
 Aseprite runs without X11 or XWayland.
 
