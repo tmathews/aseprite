@@ -59,6 +59,37 @@ No X11 library at all, even transitively.
   blocks in acquire/present until the compositor shows the previous
   frame, which never happens for a hidden window, and the app hung.
 
+## Following the compositor's GPU
+
+Compositors with several GPUs (e.g. kosmos with an external GPU) say
+which GPU each window should render on in the `zwp_linux_dmabuf_v1`
+feedback (`main_device`, bound at version ≤ 5).
+
+* The default feedback picks the GPU for the first Vulkan device.
+* The main window's surface feedback moves all our Vulkan windows to
+  another GPU when it changes. The move happens after the batch of
+  events: a device is created on the new GPU (matched by DRM primary or
+  render node with `VK_EXT_physical_device_drm`), the swapchain and GPU
+  surface are created there, and everything is repainted. Textures
+  cached by `SkiaSurface` are uploaded again (`SkImage::isValid(ctx)`).
+* Each GPU has its own `VkInstance` that loads only that GPU's driver
+  (`VK_LOADER_DRIVERS_SELECT`, chosen from
+  `/sys/dev/char/MAJ:MIN/device/driver`), and devices no window uses are
+  destroyed. Just enumerating a GPU with an instance keeps its device
+  files open, which would stop an external GPU from being disconnected.
+
+Tested headless: kosmos named the Radeon, only the AMD driver was
+loaded, and the process had only `renderD128` open; turning GPU
+acceleration off closed it (the device is destroyed) and turning it on
+created a new device and context and repainted correctly. A real move
+between two GPUs needs the external GPU.
+
+## Options
+
+"Edit > Preferences > General > Enable GPU acceleration" is shown when
+laf has the Vulkan backend (it's a developer-only option upstream) and
+is on by default. Without a usable GPU the CPU is used.
+
 ## Pitfalls
 
 * `SkTypes.h` undefines `SK_GL`/`SK_VULKAN` unless `SK_GANESH` is
@@ -72,7 +103,9 @@ No X11 library at all, even transitively.
 
 ## To verify on a real session
 
-1. Enable GPU acceleration, restart, draw and zoom: no glitches.
+1. GPU acceleration is on by default: draw and zoom, no glitches.
 2. Minimize/hide the window and come back (no hang).
 3. Resize, maximize, 150% scale (viewport with Vulkan).
-4. `LAF_VULKAN_DEVICE` with the NVIDIA GPU.
+4. With the external GPU: move the main window to its monitor and
+   back (it should move between GPUs, see "VK: Using" in the log), and
+   Disconnect while Aseprite runs on the internal GPU.
