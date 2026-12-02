@@ -1475,6 +1475,21 @@ void Manager::_openWindow(Window* window, bool center)
         spec.parent(parentDisplay->nativeWindow());
       }
 
+      // Tell the OS layer what kind of window this is (needed on
+      // platforms where the app cannot position windows, e.g. Wayland).
+      if (window->isDesktop())
+        spec.kind(os::WindowSpec::Kind::Normal);
+      else if (dynamic_cast<MenuBoxWindow*>(window))
+        spec.kind(os::WindowSpec::Kind::Menu);
+      else if (dynamic_cast<TipWindow*>(window))
+        spec.kind(os::WindowSpec::Kind::Tooltip);
+      else if (dynamic_cast<PopupWindow*>(window))
+        spec.kind(os::WindowSpec::Kind::Popup);
+      else if (window->isForeground())
+        spec.kind(os::WindowSpec::Kind::Dialog);
+      else
+        spec.kind(os::WindowSpec::Kind::Utility);
+
 #if LAF_WINDOWS
       // Just in case we'll try to avoid using WinTab at all costs.
       spec.useTabletOptions(window->needsTabletPressure());
