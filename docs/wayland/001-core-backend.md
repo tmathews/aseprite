@@ -190,8 +190,7 @@ platforms).
   `libGL` → `libGLX` → `libX11`. The only direct dependencies are now
   `libwayland-*` and `libGL`. This goes away with the Vulkan-only Skia
   build.
-* **Dead keys / compose** are not handled yet (xkb_compose), nor IME
-  (`text-input-v3`).
+* **Dead keys / compose / IME**: done, see [006](006-text-input.md).
 * **Tablet input**: done, see [004](004-tablet.md).
 * **App icon**: none yet (`xdg-toplevel-icon-v1`); compositors use the
   `.desktop` file matching the `aseprite` app_id.
