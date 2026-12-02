@@ -28,19 +28,22 @@ Extra Wayland dependencies are listed here once the backend lands.
 
 ## Status
 
-Nothing is implemented yet. Planned work, in order:
+Nothing is implemented yet. Planned work, in order (design notes
+linked where written):
 
-1. Core backend: `wl_display`, `xdg-shell` toplevel, `wl_seat`
+1. [Core backend](001-core-backend.md): `wl_display`, `xdg-shell` toplevel, `wl_seat`
    pointer and keyboard (xkbcommon), Skia on EGL.
-2. Popups and multiple windows: menus as `xdg_popup`, dialogs as
-   `xdg_toplevel`.
+2. [Popups and multiple windows](002-multiple-windows.md): open,
+   needs decisions.
 3. HiDPI: `fractional-scale-v1` and `viewporter`.
 4. Clipboard and drag and drop: `wl_data_device`.
 5. Tablet input: `tablet-v2`.
 6. IME: `text-input-v3`.
 7. Cursors: `cursor-shape-v1`, with a `wl_cursor` fallback.
-8. Portals: Screenshot/PickColor for the eyedropper outside the
-   window, FileChooser for native file dialogs.
+8. Portals: FileChooser for native file dialogs, replacing the
+   zenity/kdialog shell-out (Aseprite's built-in file selector stays
+   as the fallback), and Screenshot/PickColor for the eyedropper
+   outside the window.
 
 ## Issue triage
 

@@ -1,0 +1,109 @@
+# 001: Core Wayland backend
+
+Status: design, not implemented.
+
+## Goal
+
+A laf `os` backend that runs Aseprite as a native Wayland client with
+one main window: create the window, draw into it, get keyboard and
+pointer input, resize and maximize, and exit cleanly. No XWayland, no
+libX11 at link time.
+
+Addresses: #5417 (SIGSEGV without an X server), #3448 (umbrella),
+#4540 and #5235 (maximize/restore), #3155 (negative screen
+coordinates), #941 (batch mode requires a display), and part of
+#5028 and #2065 (X11 motion-event lag).
+
+## What laf asks of a backend
+
+The X11 backend is about 3,700 lines, most of it in
+`os/x11/window.cpp`. The pieces map like this:
+
+| laf (X11) | Wayland equivalent |
+|---|---|
+| `x11/system.*`, `x11/x11.cpp` (Display connection) | `wl_display`, registry, bound globals |
+| `x11/event_queue.cpp` (`select()` on the X fd plus a wakeup fd) | Same pattern: `wl_display_prepare_read` → `poll()` on the Wayland fd plus the wakeup fd → `read_events` → `dispatch_pending` |
+| `x11/window.*` | `wl_surface` + `xdg_surface` + `xdg_toplevel` |
+| `skia/skia_window_x11.cpp` raster path (`XPutImage`) | `wl_shm` buffer pool, double-buffered, `damage_buffer` + `commit` |
+| `skia/skia_window_x11.cpp` GL path (GLX) | EGL + `wl_egl_window`; a later step |
+| `x11/keys.cpp` (keysym → `os::KeyScancode`) | xkbcommon keymap from `wl_keyboard`; the keysym table can be shared |
+| `x11/xinput.cpp` (tablet) | `tablet-v2`, see the tablet note |
+| `x11/screen.cpp`, `x11/monitor.cpp` | `wl_output` + `xdg-output`, for scale and name only |
+| `x11/cursor.*` | `cursor-shape-v1`, falling back to `wl_cursor` themes |
+| `x11/dnd.*` | `wl_data_device`, see the clipboard note |
+
+Built as `os/wayland/*` with `skia/skia_window_wayland.*`, selected by
+a CMake option. In this fork it replaces X11 as the Linux default;
+X11 stays in the tree untouched.
+
+## Defaults that keep the first step small
+
+Two upstream preferences shrink step one considerably:
+
+* `gpu_acceleration` defaults to `false`, so the raster path is what
+  most users run. Step one implements only `wl_shm`. EGL comes later.
+* `multiple_windows` ("UI with multiple windows") defaults to
+  `false`. With it off, menus, dialogs, and tooltips are drawn inside
+  the main window and no extra native windows are created. Step one
+  supports only this mode and forces it off when running on Wayland.
+  Popups and dialogs as real Wayland surfaces are their own design,
+  [002](002-multiple-windows.md), and need decisions first.
+
+## Interface methods that change meaning
+
+Wayland clients cannot know or set their global position. These
+`os::Window` methods need explicit behavior:
+
+| Method | Behavior on Wayland |
+|---|---|
+| `frame()`, `contentRect()` | Origin is always (0, 0); size is the real size |
+| `setFrame()` | Applies the size only; the position is ignored |
+| `restoredFrame()` | Size from the last non-maximized configure |
+| `setMousePosition()` | Not possible. Only `pointer-constraints` + `pointer-warp-v1` where available; otherwise ignored. Must audit what Aseprite uses it for |
+| `captureMouse()` / `releaseMouse()` | Nearly free: Wayland gives an implicit grab while a button is held |
+| `performWindowAction(Move/Resize*)` | `xdg_toplevel.move` / `.resize`, using the serial of the triggering button event |
+| `activate()` | `xdg-activation-v1` if a token is available; otherwise ignored |
+| `screen()` | The `wl_output` the surface entered most recently |
+| `setIcons()` | `xdg-toplevel-icon-v1` where available |
+
+`os::System::mousePosition()` (global) has no Wayland answer. Callers
+need an audit; the likely fix is to answer with the last known
+surface-local position.
+
+## Decorations
+
+Request server-side decorations through `xdg-decoration`. When the
+compositor refuses (GNOME/Mutter does), the options are to link
+libdecor or let Aseprite draw its own title bar, which it already
+does for non-desktop windows. Since GNOME and KDE are not targets
+for this fork, step one asks for server-side decorations and runs
+undecorated if refused. Revisit if anyone asks.
+
+## Scaling
+
+Step one: integer `wl_surface.preferred_buffer_scale`, mapped to
+laf's existing integer `scale()`. Fractional scaling
+(`fractional-scale-v1` + `viewporter`) is its own note because laf's
+scale is an integer, and that assumption reaches Aseprite's UI.
+
+## Headless and batch mode (#941)
+
+The connection to the compositor opens only when the first window is
+created, not when `os::System` is created. `aseprite -b` must work
+with no `WAYLAND_DISPLAY` and no compositor running. If the GUI is
+requested and the connection fails, exit with a clear message instead
+of crashing.
+
+## Dependencies
+
+`libwayland-client`, `wayland-protocols` + `wayland-scanner` (build
+time), `xkbcommon`. EGL and `libwayland-egl` come later, with the GPU
+path.
+
+## Open questions
+
+* Whether to keep both backends compiled in the fork and choose at
+  runtime. Current answer: no. The fork runs Wayland only. The X11
+  backend stays in the tree and CI still compiles it, so shared laf
+  changes stay acceptable upstream.
+* How much of `x11/keys.cpp` can be shared code instead of copied.
