@@ -363,12 +363,6 @@ public:
     cursorColorType()->Change.connect([this] { onCursorColorType(); });
     nativeCursor()->Click.connect([this] { onNativeCursorChange(); });
 
-    // Dialogs
-    showAsepriteFileDialog()->Click.connect(
-      [this] { nativeFileDialog()->setSelected(!showAsepriteFileDialog()->isSelected()); });
-    nativeFileDialog()->Click.connect(
-      [this] { showAsepriteFileDialog()->setSelected(!nativeFileDialog()->isSelected()); });
-
     // Grid
     gridW()->Leave.connect([this] {
       // Prevent entering a width lesser than 1
@@ -416,8 +410,9 @@ public:
     multipleWindows()->Click.connect(
       [this]() { uiWindows()->setSelectedItem(multipleWindows()->isSelected() ? 1 : 0); });
 
-#ifdef ENABLE_DEVMODE // TODO enable this on Release when Aseprite supports
-                      //      GPU-acceleration properly
+#if defined(ENABLE_DEVMODE) || LAF_WAYLAND_VULKAN // TODO enable this on Release when
+                                                 //      Aseprite supports GPU-acceleration
+                                                 //      properly (Vulkan on Wayland does)
     if (!m_system->hasCapability(os::Capabilities::GpuAccelerationSwitch))
 #endif
     {
@@ -724,9 +719,6 @@ public:
 
     onNativeCursorChange();
 
-    // "Show Aseprite file dialog" option is the inverse of the old
-    // experimental "use native file dialog" option
-    showAsepriteFileDialog()->setSelected(!m_pref.experimental.useNativeFileDialog());
 
 #if LAF_WINDOWS // Show Tablet section on Windows
     {
@@ -761,7 +753,7 @@ public:
     // Scaling
     selectScalingItems();
 
-#ifdef ENABLE_DEVMODE
+#if defined(ENABLE_DEVMODE) || LAF_WAYLAND_VULKAN
     if (m_system->hasCapability(os::Capabilities::GpuAccelerationSwitch)) {
       gpuAcceleration()->setSelected(m_pref.general.gpuAcceleration());
     }
@@ -1062,7 +1054,7 @@ public:
     if (reset_theme)
       ui::set_theme(ui::get_theme(), newUIScale);
 
-#ifdef ENABLE_DEVMODE
+#if defined(ENABLE_DEVMODE) || LAF_WAYLAND_VULKAN
     const bool newGpuAccel = gpuAcceleration()->isSelected();
     if (newGpuAccel != m_pref.general.gpuAcceleration()) {
       m_pref.general.gpuAcceleration(newGpuAccel);

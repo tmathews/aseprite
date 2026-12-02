@@ -67,6 +67,12 @@ Preferences::Preferences() : app::gen::GlobalPref("")
     experimental.useNativeFileDialog.setDefaultValue(false);
 #endif
 
+#if LAF_WAYLAND_VULKAN
+  // With Vulkan on Wayland GPU acceleration is on by default (we fall
+  // back to the CPU if no GPU can be used).
+  general.gpuAcceleration.setDefaultValue(true);
+#endif
+
   load();
 
   // Create a connection with the default document preferences grid
