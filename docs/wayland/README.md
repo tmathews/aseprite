@@ -45,9 +45,10 @@ notes linked where written):
 2. [Popups and multiple windows](002-multiple-windows.md): menus,
    dropdowns, and tooltips as `xdg_popup`; dialogs placed by the
    compositor.
-3. HiDPI: `fractional-scale-v1` and `viewporter`.
-4. Clipboard and drag and drop: `wl_data_device`.
-5. Tablet input: `tablet-v2`.
+3. HiDPI: `fractional-scale-v1` and `viewporter`: done (see
+   [001](001-core-backend.md#hidpi-policy)).
+4. [Clipboard and drag and drop](003-clipboard-dnd.md): done.
+5. [Tablet input](004-tablet.md): done, untested with hardware.
 6. IME: `text-input-v3`.
 7. Cursors: `cursor-shape-v1`, with a `wl_cursor` fallback.
 8. Portals: FileChooser for native file dialogs, replacing the

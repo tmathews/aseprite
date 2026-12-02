@@ -183,17 +183,15 @@ platforms).
 
 ## Known gaps after step one
 
-* **Clipboard** still goes through `clip`, which only speaks X11
-  (xcb). Without XWayland nothing is shared with other apps. Needs
-  `wl_data_device` (clipboard note).
+* **Clipboard**: done, see [003](003-clipboard-dnd.md).
 * **File dialogs** still run zenity/kdialog. To be replaced by the
   portal FileChooser.
-* **libX11 is still linked indirectly**: Skia's GL backend pulls in
-  `libGL` → `libGLX` → `libX11`, and `clip` links `libxcb`. laf's `os`
-  layer itself uses no X11. Both go away with the Vulkan-only Skia
-  build and the Wayland clipboard.
+* **libX11 is still loaded indirectly**: Skia's GL backend pulls in
+  `libGL` → `libGLX` → `libX11`. The only direct dependencies are now
+  `libwayland-*` and `libGL`. This goes away with the Vulkan-only Skia
+  build.
 * **Dead keys / compose** are not handled yet (xkb_compose), nor IME
   (`text-input-v3`).
-* **Tablet input**: none yet (`tablet-v2`).
+* **Tablet input**: done, see [004](004-tablet.md).
 * **App icon**: none yet (`xdg-toplevel-icon-v1`); compositors use the
   `.desktop` file matching the `aseprite` app_id.
