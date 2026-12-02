@@ -20,6 +20,7 @@
 #include "ui/window.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <climits>
 
 namespace ui {
@@ -179,16 +180,17 @@ void limit_with_workarea(const gfx::Rect& workareaBounds, gfx::Rect& frame)
 }
 
 // since sqrt(a) < sqrt(b) for all a < b, we only have to square to compare
-inline int distance_squared(const gfx::Rect& r1, const gfx::Rect& r2)
+// (64-bit to avoid overflows with screens far away from each other)
+inline int64_t distance_squared(const gfx::Rect& r1, const gfx::Rect& r2)
 {
-  int dx = r1.x - r2.x;
-  int dy = r1.y - r2.y;
+  const int64_t dx = int64_t(r1.x) - r2.x;
+  const int64_t dy = int64_t(r1.y) - r2.y;
   return dx * dx + dy * dy;
 }
 
 void limit_least(gfx::Rect& frame)
 {
-  int min_distance = INT_MAX;
+  int64_t min_distance = INT64_MAX;
   gfx::Rect candidate(frame); // it shouldn't be possible for there to be no workareas but set
                               // candidate to a valid Rect anyways
 
@@ -198,7 +200,7 @@ void limit_least(gfx::Rect& frame)
     limit_with_workarea(workarea, clone);
 
     // find the least clamped clone
-    int distance = distance_squared(clone, frame);
+    const int64_t distance = distance_squared(clone, frame);
     if (distance < min_distance) {
       min_distance = distance;
 
