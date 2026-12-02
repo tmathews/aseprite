@@ -32,9 +32,11 @@ Nothing is implemented yet. Planned work, in order (design notes
 linked where written):
 
 1. [Core backend](001-core-backend.md): `wl_display`, `xdg-shell` toplevel, `wl_seat`
-   pointer and keyboard (xkbcommon), Skia on EGL.
-2. [Popups and multiple windows](002-multiple-windows.md): open,
-   needs decisions.
+   pointer and keyboard (xkbcommon), raster through `wl_shm`; GPU
+   acceleration later, Vulkan only.
+2. [Popups and multiple windows](002-multiple-windows.md): menus,
+   dropdowns, and tooltips as `xdg_popup`; dialogs placed by the
+   compositor.
 3. HiDPI: `fractional-scale-v1` and `viewporter`.
 4. Clipboard and drag and drop: `wl_data_device`.
 5. Tablet input: `tablet-v2`.

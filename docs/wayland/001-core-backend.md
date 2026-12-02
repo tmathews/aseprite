@@ -25,7 +25,7 @@ The X11 backend is about 3,700 lines, most of it in
 | `x11/event_queue.cpp` (`select()` on the X fd plus a wakeup fd) | Same pattern: `wl_display_prepare_read` → `poll()` on the Wayland fd plus the wakeup fd → `read_events` → `dispatch_pending` |
 | `x11/window.*` | `wl_surface` + `xdg_surface` + `xdg_toplevel` |
 | `skia/skia_window_x11.cpp` raster path (`XPutImage`) | `wl_shm` buffer pool, double-buffered, `damage_buffer` + `commit` |
-| `skia/skia_window_x11.cpp` GL path (GLX) | EGL + `wl_egl_window`; a later step |
+| `skia/skia_window_x11.cpp` GL path (GLX) | Vulkan (`VK_KHR_wayland_surface`, Skia Ganesh Vulkan); a later step. No EGL/GL path |
 | `x11/keys.cpp` (keysym → `os::KeyScancode`) | xkbcommon keymap from `wl_keyboard`; the keysym table can be shared |
 | `x11/xinput.cpp` (tablet) | `tablet-v2`, see the tablet note |
 | `x11/screen.cpp`, `x11/monitor.cpp` | `wl_output` + `xdg-output`, for scale and name only |
@@ -41,7 +41,8 @@ X11 stays in the tree untouched.
 Two upstream preferences shrink step one considerably:
 
 * `gpu_acceleration` defaults to `false`, so the raster path is what
-  most users run. Step one implements only `wl_shm`. EGL comes later.
+  most users run. Step one implements only `wl_shm`. GPU acceleration
+  comes later and uses Vulkan only (see below).
 * `multiple_windows` ("UI with multiple windows") defaults to
   `false`. With it off, menus, dialogs, and tooltips are drawn inside
   the main window and no extra native windows are created. Step one
@@ -86,19 +87,46 @@ laf's existing integer `scale()`. Fractional scaling
 (`fractional-scale-v1` + `viewporter`) is its own note because laf's
 scale is an integer, and that assumption reaches Aseprite's UI.
 
+## GPU acceleration: Vulkan only
+
+The fork does not implement an EGL/GL path. GPU acceleration uses
+Skia's Ganesh Vulkan backend (`GrDirectContexts::MakeVulkan`), which
+fits laf's existing `GrDirectContext`-based `sk_grCtx()`, presenting
+through a `VK_KHR_wayland_surface` swapchain.
+
+Aseprite's prebuilt Skia (`aseprite/skia` release `m151-a90155cff0`,
+Linux x64) is built without Vulkan: its `args.gn` leaves
+`skia_use_vulkan` unset and `libskia.a` contains no `GrVkGpu`. So:
+
+* Vulkan is a CMake option, off by default. A default build uses the
+  upstream prebuilt Skia and the `wl_shm` raster path.
+* Enabling it requires Skia built with `skia_use_vulkan=true`. Skia
+  is BSD-licensed, so the fork can publish its own prebuilt Skia with
+  Vulkan enabled, unlike Aseprite binaries.
+
 ## Headless and batch mode (#941)
 
-The connection to the compositor opens only when the first window is
-created, not when `os::System` is created. `aseprite -b` must work
-with no `WAYLAND_DISPLAY` and no compositor running. If the GUI is
-requested and the connection fails, exit with a clear message instead
-of crashing.
+Two separate cases, both required:
+
+* **No compositor at all** (servers, CI, scripts). `aseprite -b`
+  renders sprites on the CPU and never needs a window, so it must not
+  touch Wayland. The compositor connection opens only when the first
+  window is created, not when `os::System` is created, and the build
+  must not require a running compositor or GPU. If the GUI is
+  requested and the connection fails, exit with a clear message
+  instead of crashing.
+* **GUI on a headless compositor** (UI tests and screenshots in CI).
+  `sway --headless` and weston's headless backend have no GPU, so
+  this relies on the `wl_shm` path. CI should run the GUI this way.
+
+`wl_shm` is the Wayland way to hand a compositor a CPU-drawn buffer;
+it is not involved in the first case.
 
 ## Dependencies
 
 `libwayland-client`, `wayland-protocols` + `wayland-scanner` (build
-time), `xkbcommon`. EGL and `libwayland-egl` come later, with the GPU
-path.
+time), `xkbcommon`. Vulkan (loader + headers) only when the Vulkan
+option is enabled.
 
 ## Open questions
 
