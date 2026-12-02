@@ -191,5 +191,4 @@ platforms).
   ([007](007-vulkan.md)) there is no X11 library at all.
 * **Dead keys / compose / IME**: done, see [006](006-text-input.md).
 * **Tablet input**: done, see [004](004-tablet.md).
-* **App icon**: none yet (`xdg-toplevel-icon-v1`); compositors use the
-  `.desktop` file matching the `aseprite` app_id.
+* **App icon**: done, see [008](008-desktop-integration.md).

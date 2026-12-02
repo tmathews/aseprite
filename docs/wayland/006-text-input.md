@@ -1,8 +1,8 @@
 # 006: Dead keys, Compose and input methods
 
-Status: dead keys/Compose implemented and tested headless (us-intl
-layout). Input methods (text-input-v3) implemented, untested (needs an
-IME such as fcitx5 running on the compositor).
+Status: implemented. Dead keys tested headless (us-intl layout); input
+methods tested on a real session and headless with a fake
+input-method-v2 client.
 
 Addresses: #4538 (Wayland IME), dead keys in text fields (not handled
 at all in step one).
@@ -23,7 +23,13 @@ at all in step one).
   while a text field in the focused window is active, with
   `set_cursor_rectangle` at the caret so the candidates window is
   placed there. Committed strings become KeyDown events with unicode
-  characters (as the Windows IME does). Preedit text is not drawn yet.
+  characters (as the Windows IME does).
+* **Preedit**: laf has no preedit API, so the text being composed is
+  inserted as regular characters (the last one as a dead key, which the
+  entry shows selected) and removed with backspaces when it changes or
+  when the text is committed. When the field loses the focus mid-
+  composition the inserted preedit stays (we can't send backspaces to
+  the next field).
 
 ## Results (headless, us-intl keymap from the virtual keyboard)
 

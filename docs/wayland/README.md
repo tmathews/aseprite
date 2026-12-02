@@ -50,12 +50,14 @@ notes linked where written):
    [001](001-core-backend.md#hidpi-policy)).
 4. [Clipboard and drag and drop](003-clipboard-dnd.md): done.
 5. [Tablet input](004-tablet.md): done, untested with hardware.
-6. [Dead keys, Compose and IME](006-text-input.md): done (IME
-   untested).
+6. [Dead keys, Compose and IME](006-text-input.md): done, with
+   preedit.
 7. Cursors: `cursor-shape-v1`, with a `wl_cursor` fallback.
 8. Portals: [FileChooser](005-file-dialogs.md) for native file
-   dialogs: done. Screenshot/PickColor for the eyedropper outside the
-   window: TODO.
+   dialogs and [PickColor](008-desktop-integration.md) for the
+   eyedropper outside the window: done.
+9. [App icon, activation, touchpad pinch, touch](008-desktop-integration.md):
+   done (touch untested).
 
 ## Issue triage
 

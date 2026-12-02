@@ -43,7 +43,5 @@ kdialog problems), #2756.
   the real `xdg-desktop-portal` and its backends from the system's
   service files, with the caller's environment (so a real picker can
   open on the live desktop). Use a bus config without `<servicedir>`.
-* While the dialog is open we don't dispatch Wayland events (as the
-  X11 zenity dialog didn't process X events): the window isn't
-  repainted and a compositor may flag it as not responding after its
-  ping timeout. TODO: dispatch from a laf-provided callback.
+* While the dialog is open laf-dlgs also dispatches our Wayland
+  connection (pings, resizes), see [008](008-desktop-integration.md).
