@@ -135,6 +135,22 @@ tooltips (the visible bug), then dialogs, then pinning.
 * `AppLeave` is deferred until the end of the event batch, because the
   keyboard focus moves between our top-level and its grabbing popups.
 
+* **Top-levels don't share a screen space.** Aseprite finds the window
+  under the mouse with `nativeWindow->frame().contains(screenPos)`
+  (`Manager::pickFromScreenPos()`). With every top-level at (0,0), a
+  click on the main window went to the Preview window (opened after
+  the New Sprite dialog), and nothing could be clicked (reported after
+  saving through the portal, which opens no window of ours but
+  followed a dialog). Each extra top-level now gets a far-away origin
+  (multiples of 65536 in x) in a virtual screen space; `screen()` and
+  `listScreens()` include copies of the outputs in those spaces so
+  `fit_bounds()`/`limit_least()` keep popups inside their top-level.
+  This exposed an `int` overflow in `limit_least()`'s
+  `distance_squared()` (fixed with 64-bit integers).
+* **Kind detection uses `isMoveable()`**: combobox lists are plain
+  `Window`s (not `PopupWindow`) that can't be moved, so they're
+  popups.
+
 ## Results (headless kosmos, `multiple_windows = true`)
 
 | Check | Result |
@@ -147,6 +163,9 @@ tooltips (the visible bug), then dialogs, then pinning.
 | Tool tooltip | Non-grabbing `xdg_popup` next to the button |
 | Preview window | Separate utility top-level |
 | `multiple_windows = false` | Unchanged (one top-level, no popups) |
+| Dialog + Preview, then menus | Menus open (were dead before) |
+| File > Save As (portal), then Edit menu | Saved, menu opens |
+| Combobox in Preferences dialog | Popup under the field, selection works |
 
 Not tested yet: pinning the color popup, comboboxes, script dialogs,
 fractional scales with popups.
