@@ -20,7 +20,7 @@
 #include "os/system.h"
 #include "os/window.h"
 
-#if LAF_LINUX
+#if LAF_X11
   #include "os/x11/x11.h"
 #endif
 
@@ -44,7 +44,7 @@ bool show_file_selector(const std::string& title,
     if (editItem && editItem->native() && editItem->native()->menuItem) {
       spec.editNSMenuItem = editItem->native()->menuItem->nativeHandle();
     }
-#elif LAF_LINUX
+#elif LAF_X11
     // Connect laf-os <-> laf-dlgs information about the X11 server
     // connection.
     spec.x11display = os::X11::instance()->display();

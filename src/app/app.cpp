@@ -79,7 +79,7 @@
 
 #if LAF_MACOS
   #include "os/osx/system.h"
-#elif LAF_LINUX
+#elif LAF_X11
   #include "os/x11/system.h"
 #endif
 
