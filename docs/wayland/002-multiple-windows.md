@@ -1,7 +1,7 @@
 # 002: Popups and multiple windows
 
-Status: implemented (except pinning), tested headless with
-`multiple_windows = true`. Builds on [001](001-core-backend.md).
+Status: implemented, tested headless with `multiple_windows = true`;
+color popup pinning confirmed on a real kosmos session. Builds on [001](001-core-backend.md).
 
 Related issues: #3030, #3255, #2920, and the Sway/niri
 centered-menu reports in #3448.
@@ -167,5 +167,4 @@ tooltips (the visible bug), then dialogs, then pinning.
 | File > Save As (portal), then Edit menu | Saved, menu opens |
 | Combobox in Preferences dialog | Popup under the field, selection works |
 
-Not tested yet: pinning the color popup, comboboxes, script dialogs,
-fractional scales with popups.
+Not tested yet: script dialogs, fractional scales with popups.
