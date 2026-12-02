@@ -1,0 +1,75 @@
+# CI of the unofficial Wayland fork: builds Aseprite with laf's Wayland
+# backend (with the upstream prebuilt Skia and with the Vulkan Skia),
+# runs the headless GUI tests on sway, and checks that the X11 backend
+# still compiles. (The upstream workflows are disabled on the fork.)
+name: Wayland fork
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    # Arch has recent wayland (>= 1.23) and wayland-protocols (>= 1.37)
+    container: archlinux:base-devel
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Wayland (Vulkan)
+            backend: wayland
+            skia: https://github.com/tmathews/skia/releases/download/m124-vulkan-1/Skia-Linux-Release-x64-vulkan.zip
+            tests: true
+          - name: Wayland (upstream Skia)
+            backend: wayland
+            skia: https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/Skia-Linux-Release-x64.zip
+            tests: true
+          - name: X11 (compile only)
+            backend: x11
+            skia: https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/Skia-Linux-Release-x64.zip
+            tests: false
+    steps:
+    - name: Install packages
+      run: |
+        pacman -Syu --noconfirm --needed \
+          git clang cmake ninja unzip curl fontconfig \
+          wayland wayland-protocols libxkbcommon dbus \
+          vulkan-icd-loader vulkan-headers vulkan-swrast \
+          libx11 libxcursor libxi libxrandr libxcb \
+          sway grim wl-clipboard python-gobject
+    - uses: actions/checkout@v4
+      with:
+        submodules: recursive
+    - name: Download Skia
+      run: |
+        curl -sSL -o skia.zip "${{ matrix.skia }}"
+        mkdir skia && unzip -q skia.zip -d skia
+        # Some packages have a top-level directory
+        args=$(find skia -path '*/out/Release-x64/args.gn' | head -1)
+        echo "SKIA_DIR=$(realpath "$(dirname "$args")/../..")" >> "$GITHUB_ENV"
+    - name: Configure
+      run: |
+        cmake -S . -B build -G Ninja \
+          -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+          -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+          -DLAF_BACKEND=skia \
+          -DLAF_LINUX_BACKEND=${{ matrix.backend }} \
+          -DSKIA_DIR="$SKIA_DIR" \
+          -DSKIA_LIBRARY_DIR="$SKIA_DIR/out/Release-x64"
+    - name: Build
+      run: cmake --build build --target aseprite
+    - name: GUI tests (sway)
+      if: matrix.tests
+      run: |
+        # sway shouldn't run as root
+        useradd -m tester
+        chmod -R a+rX "$GITHUB_WORKSPACE"
+        su tester -c "cd '$GITHUB_WORKSPACE' && tests/wayland/run.sh -k -c sway -a build/bin/aseprite"
+    - name: Upload test logs
+      if: failure() && matrix.tests
+      uses: actions/upload-artifact@v4
+      with:
+        name: test-logs-${{ matrix.backend }}-${{ strategy.job-index }}
+        path: /tmp/aw.*
+        if-no-files-found: ignore

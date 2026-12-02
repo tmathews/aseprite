@@ -59,8 +59,11 @@ dropdowns, color popup pinning).
 
 ## Upkeep
 
-- [ ] **CI**: build the Wayland, Vulkan and X11 configurations and run
-      the headless GUI tests on each push (`tests/wayland`).
+- [x] **CI** (`.github/workflows/wayland-fork.yml`): builds the Wayland
+      (upstream Skia and Vulkan Skia) and X11 configurations and runs the
+      headless GUI tests ([tests/wayland](../../tests/wayland/README.md))
+      on sway on each push. Run them locally on kosmos with
+      `tests/wayland/run.sh -a build/bin/aseprite`.
 - [ ] **Rebase** on upstream `main` regularly.
 - [ ] **Skia releases**: tag the `tmathews/skia` fork to rebuild the
       Vulkan package when Aseprite moves to a new Skia.
