@@ -51,10 +51,9 @@ notes linked where written):
 5. [Tablet input](004-tablet.md): done, untested with hardware.
 6. IME: `text-input-v3`.
 7. Cursors: `cursor-shape-v1`, with a `wl_cursor` fallback.
-8. Portals: FileChooser for native file dialogs, replacing the
-   zenity/kdialog shell-out (Aseprite's built-in file selector stays
-   as the fallback), and Screenshot/PickColor for the eyedropper
-   outside the window.
+8. Portals: [FileChooser](005-file-dialogs.md) for native file
+   dialogs: done. Screenshot/PickColor for the eyedropper outside the
+   window: TODO.
 
 ## Issue triage
 
