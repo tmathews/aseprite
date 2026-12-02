@@ -42,6 +42,11 @@ Nothing is implemented yet. Planned work, in order:
 8. Portals: Screenshot/PickColor for the eyedropper outside the
    window, FileChooser for native file dialogs.
 
+## Issue triage
+
+See [triage.md](triage.md) for open upstream Linux issues mapped to
+the backend work that addresses them.
+
 ## Design notes
 
 Each change gets a note in this directory named
