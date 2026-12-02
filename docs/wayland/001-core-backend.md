@@ -1,6 +1,8 @@
 # 001: Core Wayland backend
 
-Status: design, not implemented.
+Status: step one implemented (laf `os/wayland`), tested on a headless
+kosmos compositor. See [Results](#results) for what was verified and
+what is still missing.
 
 ## Goal
 
@@ -135,3 +137,44 @@ option is enabled.
   backend stays in the tree and CI still compiles it, so shared laf
   changes stay acceptable upstream.
 * How much of `x11/keys.cpp` can be shared code instead of copied.
+
+## Results
+
+Built with `-DLAF_LINUX_BACKEND=wayland` and tested in a headless
+compositor (kosmos with the pixman renderer), driving it with
+synthetic input from `zwlr_virtual_pointer_v1` and
+`zwp_virtual_keyboard_v1`:
+
+| Check | Result |
+|---|---|
+| `aseprite -b` with no `WAYLAND_DISPLAY`, no `XDG_RUNTIME_DIR` | Works (version, load/scale/save a PNG) |
+| GUI with no compositor | Prints "Cannot connect to a Wayland compositor" (upstream X11: SIGSEGV with no message, #5417) |
+| Window maps, server-side decorations | Works |
+| Pointer: menus, clicks, drawing strokes | Works, positions correct |
+| Wheel zoom (value120/discrete) | Works |
+| Keyboard shortcuts (Ctrl+N), typing, Tab, Enter | Works |
+| Key repeat (client-side timerfd) | Works, follows the compositor's rate/delay |
+| Seat gaining a keyboard after startup | Works |
+| Compositor close button → save prompt → clean exit | Works |
+| Copy/paste inside Aseprite | Works (no crash), but not shared with other apps |
+
+Not yet verified: integer HiDPI (buffer scale 2), interactive resize
+and maximize from the compositor, custom (non-native) cursors,
+touchpad scrolling.
+
+## Known gaps after step one
+
+* **Clipboard** still goes through `clip`, which only speaks X11
+  (xcb). Without XWayland nothing is shared with other apps. Needs
+  `wl_data_device` (clipboard note).
+* **File dialogs** still run zenity/kdialog. To be replaced by the
+  portal FileChooser.
+* **libX11 is still linked indirectly**: Skia's GL backend pulls in
+  `libGL` → `libGLX` → `libX11`, and `clip` links `libxcb`. laf's `os`
+  layer itself uses no X11. Both go away with the Vulkan-only Skia
+  build and the Wayland clipboard.
+* **Dead keys / compose** are not handled yet (xkb_compose), nor IME
+  (`text-input-v3`).
+* **Tablet input**: none yet (`tablet-v2`).
+* **App icon**: none yet (`xdg-toplevel-icon-v1`); compositors use the
+  `.desktop` file matching the `aseprite` app_id.

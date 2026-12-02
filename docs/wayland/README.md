@@ -24,12 +24,20 @@ this fork instead of upstream:
 git clone --recursive -b wayland https://github.com/tmathews/aseprite.git
 ```
 
-Extra Wayland dependencies are listed here once the backend lands.
+Extra dependencies for the Wayland backend: `wayland` (client and
+cursor libraries, `wayland-scanner`), `wayland-protocols`, and
+`libxkbcommon`. On Arch: `pacman -S wayland wayland-protocols
+libxkbcommon`; on Debian/Ubuntu: `apt install libwayland-dev
+wayland-protocols libxkbcommon-dev`.
+
+The fork defaults to `-DLAF_LINUX_BACKEND=wayland`. Pass
+`-DLAF_LINUX_BACKEND=x11` to build upstream's X11 backend instead.
 
 ## Status
 
-Nothing is implemented yet. Planned work, in order (design notes
-linked where written):
+Step one of the core backend works (see
+[001](001-core-backend.md#results)). Planned work, in order (design
+notes linked where written):
 
 1. [Core backend](001-core-backend.md): `wl_display`, `xdg-shell` toplevel, `wl_seat`
    pointer and keyboard (xkbcommon), raster through `wl_shm`; GPU
