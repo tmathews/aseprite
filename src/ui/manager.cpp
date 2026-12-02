@@ -1483,7 +1483,9 @@ void Manager::_openWindow(Window* window, bool center)
         spec.kind(os::WindowSpec::Kind::Menu);
       else if (dynamic_cast<TipWindow*>(window))
         spec.kind(os::WindowSpec::Kind::Tooltip);
-      else if (dynamic_cast<PopupWindow*>(window))
+      // Popups, combobox lists, and any window that the user cannot
+      // move, are positioned relative to their parent.
+      else if (dynamic_cast<PopupWindow*>(window) || !window->isMoveable())
         spec.kind(os::WindowSpec::Kind::Popup);
       else if (window->isForeground())
         spec.kind(os::WindowSpec::Kind::Dialog);
