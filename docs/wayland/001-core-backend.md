@@ -84,10 +84,7 @@ undecorated if refused. Revisit if anyone asks.
 
 ## Scaling
 
-Step one: integer `wl_surface.preferred_buffer_scale`, mapped to
-laf's existing integer `scale()`. Fractional scaling
-(`fractional-scale-v1` + `viewporter`) is its own note because laf's
-scale is an integer, and that assumption reaches Aseprite's UI.
+See [HiDPI policy](#hidpi-policy).
 
 ## GPU acceleration: Vulkan only
 
@@ -158,9 +155,31 @@ synthetic input from `zwlr_virtual_pointer_v1` and
 | Compositor close button → save prompt → clean exit | Works |
 | Copy/paste inside Aseprite | Works (no crash), but not shared with other apps |
 
-Not yet verified: integer HiDPI (buffer scale 2), interactive resize
-and maximize from the compositor, custom (non-native) cursors,
-touchpad scrolling.
+Then on a real kosmos session (laptop panel, 2026-12-02):
+
+| Check | Result |
+|---|---|
+| Resize and maximize from the compositor | Works |
+| Touchpad two-finger pan, news panel scrolling | Works (smoothness needs more use) |
+| Wheel zoom, drawing, focus changes | Works |
+| Native and custom cursors | Works |
+| Tab clicks | Was broken (`mousePosition()` returned 0,0), fixed |
+| 150% display scale | Was blurry (2x buffer downscaled), sharp with fractional-scale-v1 |
+| First-run Screen Scaling at 1.0 display scale | 200% |
+
+## HiDPI policy
+
+laf works in device pixels on Wayland. The desktop scale never
+changes the UI size by itself: Aseprite's own Screen Scaling
+(100%/200%/...) is the only UI scale, so every UI pixel is a whole
+number of device pixels at any desktop scale, including fractional
+ones. Buffers are drawn at the exact device size (fractional-scale-v1
++ viewporter, or integer buffer scales without them).
+
+To make up for that, the first run picks Screen Scaling = 2 × the
+desktop scale (200% at 1x, 300% at 1.5x, 400% at 2x), using the new
+`os::Screen::scaleFactor()` (from xdg-output on Wayland, 1.0 on other
+platforms).
 
 ## Known gaps after step one
 
