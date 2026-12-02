@@ -52,8 +52,11 @@ Preferences::Preferences() : app::gen::GlobalPref("")
   // doesn't exist.
   const bool firstTime = (!base::is_file(fn));
 
-  // Don't use native dialogs on Linux or macOS 10.11 by default
-#if LAF_MACOS || LAF_LINUX
+  // Don't use native dialogs on Linux/X11 (zenity/kdialog) or macOS
+  // 10.11 by default. On Wayland the native dialog is the
+  // xdg-desktop-portal FileChooser (and if there is no portal we fall
+  // back to our own file selector anyway).
+#if LAF_MACOS || (LAF_LINUX && !LAF_WAYLAND)
   // We've received several bug reports about macOS 10.11 where the
   // native file selector throws an unknown exception (probably we're
   // using an API that wasn't yet supported in 10.11). So we disable
