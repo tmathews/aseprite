@@ -1,3 +1,24 @@
+# Aseprite (unofficial Wayland fork)
+
+> **This is not the official Aseprite.** It is an unofficial,
+> source-only fork that adds a native Wayland backend to
+> [laf](https://github.com/tmathews/laf). It is not affiliated with or
+> endorsed by Igara Studio. Get the official program at
+> [aseprite.org](https://www.aseprite.org/) and support its developers.
+>
+> * **Build from source only.** Aseprite is licensed under its
+>   [EULA](EULA.txt); this fork does not and will not distribute
+>   binaries.
+> * **Wayland only.** X11 is not tested here and may break.
+> * **AI disclosure:** much of the code in this fork is written with an
+>   AI assistant (Claude). Upstream does not accept AI-generated code,
+>   so nothing here is submitted as a pull request. Every change has a
+>   design note in [docs/wayland](docs/wayland/README.md) so it can be
+>   reimplemented independently.
+>
+> See [docs/wayland](docs/wayland/README.md) for status and build
+> notes. The original README follows.
+
 # Aseprite
 
 [![build](https://github.com/aseprite/aseprite/actions/workflows/build.yml/badge.svg)](https://github.com/aseprite/aseprite/actions/workflows/build.yml)

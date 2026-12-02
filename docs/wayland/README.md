@@ -1,0 +1,65 @@
+# Native Wayland support
+
+This fork adds a native Wayland backend to laf (`laf/os/wayland`) so
+Aseprite runs without X11 or XWayland.
+
+## Repositories and branches
+
+| Repository | Branch | Purpose |
+|---|---|---|
+| [tmathews/aseprite](https://github.com/tmathews/aseprite) | `wayland` | App-side changes, kept small |
+| [tmathews/laf](https://github.com/tmathews/laf) | `wayland` | The Wayland backend (MIT licensed) |
+
+`main` in both forks mirrors upstream and is never committed to.
+`.gitmodules` uses a relative URL (`../laf.git`) so the `laf`
+submodule resolves to the laf fork that sits next to whichever
+aseprite repository you cloned.
+
+## Building
+
+Build exactly as described in [INSTALL.md](../../INSTALL.md), cloning
+this fork instead of upstream:
+
+```sh
+git clone --recursive -b wayland https://github.com/tmathews/aseprite.git
+```
+
+Extra Wayland dependencies are listed here once the backend lands.
+
+## Status
+
+Nothing is implemented yet. Planned work, in order:
+
+1. Core backend: `wl_display`, `xdg-shell` toplevel, `wl_seat`
+   pointer and keyboard (xkbcommon), Skia on EGL.
+2. Popups and multiple windows: menus as `xdg_popup`, dialogs as
+   `xdg_toplevel`.
+3. HiDPI: `fractional-scale-v1` and `viewporter`.
+4. Clipboard and drag and drop: `wl_data_device`.
+5. Tablet input: `tablet-v2`.
+6. IME: `text-input-v3`.
+7. Cursors: `cursor-shape-v1`, with a `wl_cursor` fallback.
+8. Portals: Screenshot/PickColor for the eyedropper outside the
+   window, FileChooser for native file dialogs.
+
+## Design notes
+
+Each change gets a note in this directory named
+`NNN-topic.md` with:
+
+* the upstream issues it addresses,
+* the Wayland protocols or portals it uses,
+* which laf or Aseprite assumptions had to change,
+* pitfalls and compositor differences found while testing.
+
+The notes are written so the change can be reimplemented from them
+without reading this fork's code.
+
+## Contribution conventions
+
+Commits follow upstream's rules from
+[CONTRIBUTING.md](../../CONTRIBUTING.md) so they stay easy to adopt:
+one fix or feature per commit, rebased on upstream `main` with no
+merge commits, messages wrapped at 72 columns, and upstream's
+formatting and pre-commit checks. AI-assisted commits carry a
+`Co-Authored-By` trailer.
