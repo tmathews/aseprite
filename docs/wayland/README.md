@@ -40,8 +40,9 @@ Step one of the core backend works (see
 notes linked where written):
 
 1. [Core backend](001-core-backend.md): `wl_display`, `xdg-shell` toplevel, `wl_seat`
-   pointer and keyboard (xkbcommon), raster through `wl_shm`; GPU
-   acceleration later, Vulkan only.
+   pointer and keyboard (xkbcommon), raster through `wl_shm`. GPU
+   acceleration with [Vulkan](007-vulkan.md) only (needs a Skia built
+   with Vulkan).
 2. [Popups and multiple windows](002-multiple-windows.md): done
    (menus, dropdowns, and tooltips as `xdg_popup`; dialogs placed by
    the compositor).

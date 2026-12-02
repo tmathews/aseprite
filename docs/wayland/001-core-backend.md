@@ -186,10 +186,9 @@ platforms).
 * **Clipboard**: done, see [003](003-clipboard-dnd.md).
 * **File dialogs** still run zenity/kdialog. To be replaced by the
   portal FileChooser.
-* **libX11 is still loaded indirectly**: Skia's GL backend pulls in
-  `libGL` → `libGLX` → `libX11`. The only direct dependencies are now
-  `libwayland-*` and `libGL`. This goes away with the Vulkan-only Skia
-  build.
+* **libX11 with the upstream prebuilt Skia**: its GL backend pulls in
+  `libGL` → `libGLX` → `libX11`. With the Vulkan-only Skia
+  ([007](007-vulkan.md)) there is no X11 library at all.
 * **Dead keys / compose / IME**: done, see [006](006-text-input.md).
 * **Tablet input**: done, see [004](004-tablet.md).
 * **App icon**: none yet (`xdg-toplevel-icon-v1`); compositors use the
