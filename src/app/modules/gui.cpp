@@ -52,6 +52,7 @@
 #endif
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <list>
 #include <vector>
@@ -115,6 +116,15 @@ static gfx::Region defered_invalid_region;
 static bool load_gui_config(os::WindowSpec& spec, bool& maximized);
 static void save_gui_config();
 
+// Default screen scale for the first run: 200% on a screen without
+// desktop scaling, and proportionally more on screens where the
+// platform doesn't apply the desktop scaling for us (Wayland).
+static int default_screen_scale(const os::ScreenRef& screen)
+{
+  const double factor = (screen ? screen->scaleFactor() : 1.0);
+  return std::clamp(int(std::lround(2.0 * factor)), 1, 4);
+}
+
 static bool create_main_window(bool gpuAccel, bool& maximized, std::string& lastError)
 {
   os::WindowSpec spec;
@@ -128,7 +138,7 @@ static bool create_main_window(bool gpuAccel, bool& maximized, std::string& last
   const os::SystemRef system = os::System::instance();
   try {
     if (!spec.frame().isEmpty() || !spec.contentRect().isEmpty()) {
-      spec.scale(scale == 0 ? 2 : std::clamp(scale, 1, 4));
+      spec.scale(scale == 0 ? default_screen_scale(spec.screen()) : std::clamp(scale, 1, 4));
       main_window = system->makeWindow(spec);
     }
   }
