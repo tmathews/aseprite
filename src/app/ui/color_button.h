@@ -87,6 +87,10 @@ private:
   bool m_desktopCoords; // True if m_windowDefault/hiddenPopupBounds are screen coordinates
   bool m_dependOnLayer;
   bool m_mouseLeft;
+  // On Wayland we cannot read the colors of the screen: if the mouse
+  // is released outside our windows we ask the user to pick a color
+  // with the desktop portal.
+  bool m_pickFromScreen = false;
   ColorButtonOptions m_options;
 };
 

@@ -27,6 +27,10 @@
 #include "gfx/rect_io.h"
 #include "os/system.h"
 #include "os/window.h"
+
+#if LAF_WAYLAND
+  #include "dlgs/pick_color.h"
+#endif
 #include "ui/ui.h"
 
 #include <algorithm>
@@ -160,6 +164,7 @@ bool ColorButton::onProcessMessage(Message* msg)
         gfx::Point screenPos = nativeWindow->pointToScreen(mousePos);
 
         Widget* picked = manager()->pickFromScreenPos(screenPos);
+        m_pickFromScreen = false;
         if (picked == this) {
           setColor(m_startDragColor);
           break;
@@ -188,6 +193,15 @@ bool ColorButton::onProcessMessage(Message* msg)
             gfxColor = os::System::instance()->getColorFromScreen(screenPos);
           }
 
+#if LAF_WAYLAND
+          // The color outside our windows is picked when the mouse
+          // button is released (see kMouseUpMessage)
+          if (gfxColor == gfx::ColorNone) {
+            m_pickFromScreen = true;
+            break;
+          }
+#endif
+
           color = app::Color::fromRgb(gfx::getr(gfxColor),
                                       gfx::getg(gfxColor),
                                       gfx::getb(gfxColor),
@@ -204,6 +218,19 @@ bool ColorButton::onProcessMessage(Message* msg)
         }
       }
       break;
+
+#if LAF_WAYLAND
+    case kMouseUpMessage:
+      if (hasCapture() && m_pickFromScreen) {
+        m_pickFromScreen = false;
+        const bool result = ButtonBase::onProcessMessage(msg);
+        uint8_t r, g, b;
+        if (dlgs::pick_color_from_screen(display()->nativeWindow()->nativeHandle(), r, g, b))
+          setColor(app::Color::fromRgb(r, g, b));
+        return result;
+      }
+      break;
+#endif
 
     case kSetCursorMessage:
       if (hasCapture()) {
