@@ -1,6 +1,7 @@
 # 002: Popups and multiple windows
 
-Status: decided, not implemented. Builds on [001](001-core-backend.md).
+Status: implemented (except pinning), tested headless with
+`multiple_windows = true`. Builds on [001](001-core-backend.md).
 
 Related issues: #3030, #3255, #2920, and the Sway/niri
 centered-menu reports in #3448.
@@ -108,3 +109,44 @@ Other popup details:
 Step one in 001 keeps `multiple_windows` forced off. This note is
 implemented after the core backend works, starting with menus and
 tooltips (the visible bug), then dialogs, then pinning.
+
+## Implementation notes
+
+* `os::WindowSpec::Kind` is set in `ui::Manager::_openWindow()` with
+  `dynamic_cast` (`MenuBoxWindow` → Menu, `TipWindow` → Tooltip,
+  `PopupWindow` → Popup, foreground → Dialog, else Utility). This is
+  simpler than passing anchors from `fit_bounds()`: the requested
+  frame is already relative to the parent display, so the backend
+  builds an `xdg_positioner` with a 1x1 anchor at that point (clamped
+  inside the parent, the rest goes in the offset) and lets the
+  compositor slide it on screen. Passing real anchors/gravity from
+  `fit_bounds()` is a possible improvement (flipping menus around the
+  menu item instead of sliding).
+* Popups get an origin in the coordinate space of their top-level
+  window (from `xdg_popup.configure`), so `frame()`, `contentRect()`
+  and `System::mousePosition()` are consistent between the main window
+  and its popups (Aseprite compares "screen" positions across
+  displays, e.g. moving from a menu back to the menu bar).
+* Child popups are destroyed before their parents (protocol error
+  otherwise). `popup_done` closes the window with a CloseWindow event.
+* Dialogs: client-side decorations (Aseprite's own title bar);
+  dragging the title calls `performWindowAction(Move)` →
+  `xdg_toplevel.move`.
+* `AppLeave` is deferred until the end of the event batch, because the
+  keyboard focus moves between our top-level and its grabbing popups.
+
+## Results (headless kosmos, `multiple_windows = true`)
+
+| Check | Result |
+|---|---|
+| File menu | `xdg_popup` with grab, correct position |
+| Submenu (Export) | `xdg_popup` of the menu, correct position |
+| Click outside | Popups destroyed child-first |
+| New Sprite dialog | Separate top-level, centered by the compositor |
+| Drag dialog by its title | `xdg_toplevel.move`, moved |
+| Tool tooltip | Non-grabbing `xdg_popup` next to the button |
+| Preview window | Separate utility top-level |
+| `multiple_windows = false` | Unchanged (one top-level, no popups) |
+
+Not tested yet: pinning the color popup, comboboxes, script dialogs,
+fractional scales with popups.

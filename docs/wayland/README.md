@@ -42,9 +42,9 @@ notes linked where written):
 1. [Core backend](001-core-backend.md): `wl_display`, `xdg-shell` toplevel, `wl_seat`
    pointer and keyboard (xkbcommon), raster through `wl_shm`; GPU
    acceleration later, Vulkan only.
-2. [Popups and multiple windows](002-multiple-windows.md): menus,
-   dropdowns, and tooltips as `xdg_popup`; dialogs placed by the
-   compositor.
+2. [Popups and multiple windows](002-multiple-windows.md): done
+   (menus, dropdowns, and tooltips as `xdg_popup`; dialogs placed by
+   the compositor).
 3. HiDPI: `fractional-scale-v1` and `viewporter`: done (see
    [001](001-core-backend.md#hidpi-policy)).
 4. [Clipboard and drag and drop](003-clipboard-dnd.md): done.
