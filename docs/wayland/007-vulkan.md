@@ -10,7 +10,22 @@ built without OpenGL removes the last X11 libraries (`libGL` →
 
 ## Building
 
-Aseprite's prebuilt Skia has OpenGL and no Vulkan, so build Skia with
+Aseprite's prebuilt Skia has OpenGL and no Vulkan. Use the fork's
+prebuilt package (Linux x64, built by CI from
+[tmathews/skia](https://github.com/tmathews/skia) branch
+`aseprite-m124-wayland`):
+
+```sh
+curl -LO https://github.com/tmathews/skia/releases/download/m124-vulkan-1/Skia-Linux-Release-x64-vulkan.zip
+unzip Skia-Linux-Release-x64-vulkan.zip
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+  -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+  -DLAF_BACKEND=skia \
+  -DSKIA_DIR=$PWD/Skia-Linux-Release-x64-vulkan \
+  -DSKIA_LIBRARY_DIR=$PWD/Skia-Linux-Release-x64-vulkan/out/Release-x64
+```
+
+Or build Skia yourself with
 [build-skia-vulkan.sh](build-skia-vulkan.sh) (Aseprite's
 `aseprite-m124` branch with `skia_use_vulkan=true skia_use_gl=false`,
 plus a two-line skcms fix for clang ≥ 20), then point `SKIA_DIR` /
