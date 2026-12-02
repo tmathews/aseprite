@@ -92,6 +92,16 @@ is on by default. Without a usable GPU the CPU is used.
 
 ## Pitfalls
 
+* **Texture uploads (upstream laf bug, fixed in `[skia] Fix slow and
+  leaking GPU texture uploads`)**: `SkiaSurface::uploadBitmapAsTexture()`
+  used `GetBackendTextureFromImage()` + `BorrowTextureFrom()`, which
+  flushes on every upload and leaks the texture. Aseprite made ~8800
+  uploads before its first frame: on a real session the window took
+  seconds at 100% CPU to appear and everything lagged. With
+  `SkImages::TextureFromImage()` startup is ~80 ms of CPU and frames
+  take ~1 ms. Debug with `LAF_VK_TIMING=1` (per-frame timings on
+  stderr).
+
 * `SkTypes.h` undefines `SK_GL`/`SK_VULKAN` unless `SK_GANESH` is
   defined, so laf's code can't rely on them: CMake defines
   `LAF_SKIA_GL`/`LAF_SKIA_VULKAN`.
