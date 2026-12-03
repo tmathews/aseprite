@@ -9,8 +9,6 @@ notes ([README](README.md)).
       barrel buttons, cursors, positions at 150% (#4581), and the stylus
       while the mouse is over another window (#5917) confirmed.
 - [ ] **Tablet eraser end**: needs a pen with an eraser.
-- [ ] **Custom cursors at 125%**: were blurry, now shown 1:1 with a
-      viewport (verified headless on sway at 1.25).
 - [ ] **External GPU** ([007](007-vulkan.md#to-verify-on-a-real-session)):
       move the main window to the eGPU's monitor and back (a new
       `VK: Using …` line in the log each time), then Disconnect while
@@ -33,6 +31,9 @@ notes ([README](README.md)).
       glitches, resizing is smooth.
 - [ ] **Touch screen** ([008](008-desktop-integration.md)): no device to
       test, and kosmos doesn't expose `wl_touch` yet.
+
+Fixed and confirmed: custom cursors were blurry at 125% (now shown 1:1
+with a viewport).
 
 Found by the GUI tests on sway and fixed: a click right after a window
 under the pointer closed (without moving the mouse) went to the widget
