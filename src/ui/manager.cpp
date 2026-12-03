@@ -1492,7 +1492,7 @@ void Manager::_openWindow(Window* window, bool center)
       else
         spec.kind(os::WindowSpec::Kind::Utility);
 
-      if (window->popupSide() != os::WindowSpec::PopupSide::None)
+      if (window->popupSide() != os::WindowSpec::PopupSide::NoAnchor)
         spec.popupAnchor(window->popupAnchor(), window->popupSide());
 
 #if LAF_WINDOWS

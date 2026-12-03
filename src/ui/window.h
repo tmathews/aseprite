@@ -157,7 +157,7 @@ private:
   int m_hitTest;
   gfx::Rect m_lastFrame;
   gfx::Rect m_popupAnchor;
-  os::WindowSpec::PopupSide m_popupSide = os::WindowSpec::PopupSide::None;
+  os::WindowSpec::PopupSide m_popupSide = os::WindowSpec::PopupSide::NoAnchor;
 };
 
 } // namespace ui

@@ -123,9 +123,9 @@ tooltips (the visible bug), then dialogs, then pinning.
 
   | Side | Used by | Anchor / gravity | Constraint adjustment |
   |---|---|---|---|
-  | `Point` | context menus (`Menu::showPopup()`) | 1x1 at the click, top-left / bottom-right | flip X+Y, slide |
-  | `Below` | menu bar menus, combobox lists | item, bottom-left / bottom-right | flip Y, slide |
-  | `Right` | submenus | parent menu at the item's height, top-right / bottom-right (offset to align the first item) | flip X, slide |
+  | `AtPoint` | context menus (`Menu::showPopup()`) | 1x1 at the click, top-left / bottom-right | flip X+Y, slide |
+  | `BelowAnchor` | menu bar menus, combobox lists | item, bottom-left / bottom-right | flip Y, slide |
+  | `RightOfAnchor` | submenus | parent menu at the item's height, top-right / bottom-right (offset to align the first item) | flip X, slide |
 
   Other popups (no anchor) use a 1x1 anchor at the requested frame
   origin (clamped inside the parent, the rest goes in the offset) and
