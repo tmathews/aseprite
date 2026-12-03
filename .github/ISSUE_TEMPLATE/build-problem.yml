@@ -1,0 +1,65 @@
+name: Build problem
+description: Building or installing this fork fails
+labels: ["build"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Support is best-effort.** This is an unofficial fork maintained in spare time, not supported by Igara Studio.
+
+        Please follow [INSTALL.md](https://github.com/tmathews/aseprite/blob/wayland/docs/wayland/INSTALL.md) exactly first, and check its [requirements](https://github.com/tmathews/aseprite/blob/wayland/docs/wayland/INSTALL.md#requirements): distributions with `wayland-protocols` older than 1.37 (e.g. Ubuntu 24.04, Debian 12) can't build it.
+  - type: checkboxes
+    id: unofficial
+    attributes:
+      label: Please confirm
+      options:
+        - label: I understand this fork is unofficial and best-effort, and I won't report this problem to the official Aseprite trackers.
+          required: true
+        - label: I deleted the `build` directory and followed INSTALL.md again on the latest `wayland` branch.
+          required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Distribution
+      placeholder: Arch Linux / Fedora 42 / Debian 13 ...
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Tool versions
+      description: Output of `clang --version | head -1; cmake --version | head -1; pkg-config --modversion wayland-client wayland-protocols xkbcommon`
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Commit
+      description: Output of `git rev-parse --short HEAD` in the aseprite directory.
+    validations:
+      required: true
+  - type: dropdown
+    id: skia
+    attributes:
+      label: Skia
+      options:
+        - With Vulkan (tmathews/skia release)
+        - Without GPU (aseprite/skia release)
+        - Other / built myself
+    validations:
+      required: true
+  - type: textarea
+    id: commands
+    attributes:
+      label: Commands you ran
+      render: sh
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Error output
+      description: The first error is the most useful. For `cmake --build`, rerun it with `-- -j1` so the error isn't mixed with other output.
+      render: text
+    validations:
+      required: true

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Bug in Aseprite itself (also happens with the official Aseprite)
+    url: https://github.com/aseprite/aseprite/issues
+    about: Only report it upstream if it also happens with the official Aseprite (or this fork built for X11). Don't mention this fork there.
+  - name: Feature ideas for Aseprite
+    url: https://community.aseprite.org/c/features/7
+    about: This fork only adds Wayland support; other features belong to the official Aseprite.

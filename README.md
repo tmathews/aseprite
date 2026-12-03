@@ -9,6 +9,8 @@
 > **Want to run Aseprite natively on Wayland?** Follow
 > **[Building and installing](docs/wayland/INSTALL.md)** (dependencies,
 > build commands, installing it for your user, and troubleshooting).
+> Report problems in [this fork's issues](https://github.com/tmathews/aseprite/issues),
+> not upstream. Support is best-effort.
 >
 > * **Build from source only.** Aseprite is licensed under its
 >   [EULA](EULA.txt); this fork does not and will not distribute

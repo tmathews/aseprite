@@ -4,9 +4,11 @@ This fork of Aseprite runs natively on Wayland (no XWayland), with
 optional GPU acceleration through Vulkan. This page explains how to
 build it and install it in your home directory.
 
-> **Unofficial.** This fork isn't made or supported by Igara Studio,
-> the Aseprite developers. Please don't report problems with this
-> build to the upstream Aseprite issue tracker.
+> **Unofficial and best-effort.** This fork isn't made or supported
+> by Igara Studio, the Aseprite developers. Please don't report
+> problems with this build to the official Aseprite trackers; use
+> [this fork's issues](https://github.com/tmathews/aseprite/issues)
+> instead (see [Reporting problems](#reporting-problems)).
 
 There are no downloads of the program: Aseprite's
 [EULA](../../EULA.txt) lets you compile it for your own personal use,
@@ -27,9 +29,10 @@ so everyone builds their own copy. If you like Aseprite, please
   Ubuntu 24.04 LTS and Debian 12 ship older versions and can't
   build this fork.
 * About 2 GB of disk space for the source and build.
-* Optional: a GPU with a Vulkan driver (e.g. Mesa's RADV for AMD or
-  ANV for Intel) for GPU acceleration. Only AMD GPUs have been tested
-  so far.
+* Optional: a GPU with a Vulkan driver for GPU acceleration. Tested
+  with AMD (Mesa's RADV) and NVIDIA (proprietary driver, as an
+  external GPU); Intel (Mesa's ANV) should work but hasn't been
+  tested.
 
 ## 1. Install the build dependencies
 
@@ -218,6 +221,21 @@ automated tests run on sway in CI).
 * **You need X11 instead**: configure with
   `-DLAF_LINUX_BACKEND=x11` to build Aseprite's regular X11 backend
   (then you also need the X11 packages from [INSTALL.md](../../INSTALL.md)).
+
+## Reporting problems
+
+Open an issue in [this fork's tracker](https://github.com/tmathews/aseprite/issues/new/choose)
+("Wayland bug" or "Build problem"). Support is **best-effort**: the
+fork is maintained in spare time, so answers can take a while, and
+problems specific to one desktop (e.g. GNOME) may not be fixed. The
+forms ask for your compositor, GPU, and the log from
+`aseprite --verbose`; please fill them in, a report without them
+usually can't be acted on.
+
+If a problem also happens with the official Aseprite (or with this
+fork built for X11), it's an Aseprite bug: report it to the
+[official tracker](https://github.com/aseprite/aseprite/issues)
+without mentioning this fork.
 
 ## More
 

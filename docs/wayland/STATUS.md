@@ -11,7 +11,8 @@ notes ([README](README.md)).
 - [ ] **Tablet eraser end**: needs a pen with an eraser.
 - [x] **External GPU** ([007](007-vulkan.md#to-verify-on-a-real-session)):
       moving to the eGPU and back (the crash moving back is fixed,
-      confirmed).
+      confirmed). The eGPU is NVIDIA (proprietary driver): Vulkan
+      rendering works on it.
 - [ ] **eGPU Disconnect** while Aseprite renders on the internal GPU.
 - [ ] **Eyedropper outside the window** ([008](008-desktop-integration.md)):
       Aseprite calls the portal, but on the live kosmos session

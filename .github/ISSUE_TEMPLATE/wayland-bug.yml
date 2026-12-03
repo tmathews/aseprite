@@ -1,0 +1,99 @@
+name: Wayland bug
+description: Something doesn't work in this Wayland fork of Aseprite
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Support is best-effort.** This is an unofficial fork maintained in spare time; it isn't made or supported by Igara Studio (the Aseprite developers). Issues may take a while to be looked at, and some (e.g. GNOME-only problems) may not be fixed.
+
+        Before reporting, please update to the latest `wayland` branch and rebuild ([INSTALL.md](https://github.com/tmathews/aseprite/blob/wayland/docs/wayland/INSTALL.md#updating)), and check [STATUS.md](https://github.com/tmathews/aseprite/blob/wayland/docs/wayland/STATUS.md) for known gaps.
+  - type: checkboxes
+    id: unofficial
+    attributes:
+      label: Please confirm
+      options:
+        - label: I understand this fork is unofficial and best-effort, and I won't report this problem to the official Aseprite trackers.
+          required: true
+        - label: I updated to the latest `wayland` branch and rebuilt before reporting.
+          required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead. Screenshots or a screen recording help a lot.
+      placeholder: |
+        1. Open a sprite
+        2. Right-click a layer
+        3. The menu opens off screen
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Aseprite version
+      description: Output of `aseprite --version` (it includes the commit, e.g. `1.3.18.6-64-ga86a78f25-dev`).
+    validations:
+      required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Distribution
+      placeholder: Arch Linux / Fedora 42 / Debian 13 ...
+    validations:
+      required: true
+  - type: input
+    id: compositor
+    attributes:
+      label: Compositor and version
+      placeholder: sway 1.11, Hyprland 0.50, KDE Plasma 6.4 (KWin), GNOME 48 (Mutter) ...
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU(s) and driver
+      description: Including external GPUs, and which monitor Aseprite was on if you have several GPUs.
+      placeholder: AMD Radeon 780M (Mesa RADV) + NVIDIA eGPU (driver 580.xx)
+    validations:
+      required: true
+  - type: dropdown
+    id: skia
+    attributes:
+      label: Skia build
+      options:
+        - With Vulkan (tmathews/skia release)
+        - Without GPU (aseprite/skia release)
+        - Other / built myself
+    validations:
+      required: true
+  - type: checkboxes
+    id: settings
+    attributes:
+      label: Settings (Preferences)
+      options:
+        - label: General > Enable GPU acceleration is on
+        - label: General > Use native file dialog is on
+        - label: Experimental > Multiple windows is on
+  - type: input
+    id: scale
+    attributes:
+      label: Desktop scale and Aseprite's Screen Scaling
+      placeholder: Desktop 150%, Screen Scaling 300%
+    validations:
+      required: true
+  - type: input
+    id: input
+    attributes:
+      label: Input devices / input method (if related)
+      placeholder: Wacom Intuos Pro, fcitx5 + mozc, touchpad ...
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        Run `aseprite --verbose`, reproduce the problem, close Aseprite, and paste `~/.config/aseprite/Aseprite.log`.
+        For crashes, also paste the end of the terminal output. For protocol problems, run `WAYLAND_DEBUG=1 aseprite 2> wayland.log` and attach `wayland.log` (it can be large).
+      render: text
+    validations:
+      required: true
