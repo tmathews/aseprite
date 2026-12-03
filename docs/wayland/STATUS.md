@@ -9,9 +9,10 @@ notes ([README](README.md)).
       barrel buttons, cursors, positions at 150% (#4581), and the stylus
       while the mouse is over another window (#5917) confirmed.
 - [ ] **Tablet eraser end**: needs a pen with an eraser.
-- [ ] **External GPU disconnect** ([007](007-vulkan.md#to-verify-on-a-real-session)):
-      Disconnect while Aseprite renders on the internal GPU (moving
-      between GPUs is confirmed).
+- [ ] **External GPU** ([007](007-vulkan.md#to-verify-on-a-real-session)):
+      moving back from the eGPU crashed (cached textures outlived the
+      old GPU's device); fixed. Retest moving to the eGPU and back, then
+      Disconnect while Aseprite renders on the internal GPU.
 - [ ] **Eyedropper outside the window** ([008](008-desktop-integration.md)):
       Aseprite calls the portal, but on the live kosmos session
       xdg-desktop-portal-wlr fails (`slurp -p` returns no point; works
@@ -22,10 +23,8 @@ notes ([README](README.md)).
 - [ ] **Focus with multiple windows** ([008](008-desktop-integration.md)):
       after creating a sprite (Preview window opens), the main window
       has the keyboard focus.
-- [ ] **Drag & drop** ([003](003-clipboard-dnd.md)): an image from
-      Firefox did nothing (only local files were supported); now the
-      image itself is used (verified headless). Retest from Firefox, and
-      a file from a file manager.
+- [x] **Drag & drop** ([003](003-clipboard-dnd.md)): images from
+      Firefox (fixed, confirmed).
 - [ ] **Touch screen** ([008](008-desktop-integration.md)): no device to
       test, and kosmos doesn't expose `wl_touch` yet.
 
@@ -43,7 +42,7 @@ that was under the mouse before, even in another window.
 
 Confirmed on a real kosmos session: core window/input, HiDPI 150%
 (sharp), native and custom cursors, tabs, Vulkan rendering (sharp at
-125%, smooth resizing), moving between GPUs (eGPU), portal file
+125%, smooth resizing), moving to the eGPU, portal file
 dialogs, clipboard, IME commit, multiple windows (menus, dialogs,
 dropdowns, color popup pinning), touchpad pinch zoom, app icon,
 tablet (pressure, buttons, cursors, scaling).

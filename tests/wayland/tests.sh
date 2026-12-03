@@ -139,6 +139,35 @@ test_input_method() {
   check "still running" ase_alive
 }
 
+test_gpu_off_and_on() {
+  # Destroys the Vulkan device while surfaces have cached textures (as
+  # moving to another GPU does): the textures must be released before
+  # the device, or re-uploading them later crashes.
+  [ -n "$ASE_VULKAN" ] || { echo "  SKIP (Aseprite built without Vulkan)"; return; }
+  ase_start "$INI_GPU" --verbose
+  new_sprite
+  # Preferences > General > Enable GPU acceleration (positions relative
+  # to the center of the window, where the dialog is)
+  local cx=$((CONTENT_W / 2)) cy=$((CONTENT_H / 2))
+  local gpu_x=$((cx - 233)) gpu_y=$((cy - 77)) apply_x=$((cx + 232)) apply_y=$((cy + 301))
+  inject ctrl k sleep 1500 move $gpu_x $gpu_y click sleep 300 move $apply_x $apply_y click sleep 1500
+  shot gpu_off
+  inject move $gpu_x $gpu_y click sleep 300 move $apply_x $apply_y click sleep 1500 key Escape sleep 800
+  shot before
+  stroke
+  shot after
+  local log="$RD/home/.config/aseprite/Aseprite.log"
+  check "Vulkan started again" test "$(grep -c 'VK: Swapchain' "$log")" -ge 2
+  # Textures cached by surfaces held the old context (the crash when
+  # moving between GPUs); they must be released with it.
+  check "cached textures released with the device" grep -qE 'Released [1-9][0-9]* cached textures' "$log"
+  check "context destroyed before its device" sh -c "! grep -q 'still in use' '$log'"
+  local n
+  n=$(pixels_changed before after $((EDITOR_X - 60)) $((EDITOR_Y - 60)) 120 120)
+  check "stroke drawn after GPU off/on ($n px changed)" test "$n" -gt 40
+  check "still running" ase_alive
+}
+
 test_drop_image_from_browser() {
   # Like dragging an image from Firefox: an http URL (not a local file)
   # and the image itself. sway only (we need to place the source window).

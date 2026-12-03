@@ -102,6 +102,20 @@ is on by default. Without a usable GPU the CPU is used.
   take ~1 ms. Debug with `LAF_VK_TIMING=1` (per-frame timings on
   stderr).
 
+* **Cached textures outlive their GPU** (crash moving back from the
+  eGPU): each `SkiaSurface` caches its texture (`m_image`), which holds
+  a reference to its `GrDirectContext`. When the window moved to
+  another GPU, the old `VulkanDevice` was destroyed while ~60 of those
+  textures kept its context alive; re-uploading one later released the
+  context, whose memory allocator then called into the old device and
+  its unloaded driver (segfault in `vmaDestroyAllocator`). Now
+  `~VulkanDevice` first calls `SkiaSurface::releaseTextures(ctx)` (a
+  registry of surfaces with cached textures), so the context is
+  destroyed before its device; if anything else still holds it, the
+  device is kept (leaked) instead. `test_gpu_off_and_on` covers the
+  same teardown (turning GPU acceleration off and on); the crash
+  itself needs two different drivers.
+
 * `SkTypes.h` undefines `SK_GL`/`SK_VULKAN` unless `SK_GANESH` is
   defined, so laf's code can't rely on them: CMake defines
   `LAF_SKIA_GL`/`LAF_SKIA_VULKAN`.
