@@ -5,10 +5,12 @@ notes ([README](README.md)).
 
 ## To test (needs real hardware or a real session)
 
-- [ ] **Tablet** ([004](004-tablet.md#to-verify-with-a-tablet)): pressure with
-      brush dynamics, eraser end, stylus while the mouse pointer is over
-      another window (#5917), positions at 150% scale (#4581), cursor
-      shape with the pen (#4905), barrel buttons (middle/right).
+- [x] **Tablet** ([004](004-tablet.md#to-verify-with-a-tablet)): pressure,
+      barrel buttons, cursors, positions at 150% (#4581), and the stylus
+      while the mouse is over another window (#5917) confirmed.
+- [ ] **Tablet eraser end**: needs a pen with an eraser.
+- [ ] **Custom cursors at 125%**: were blurry, now shown 1:1 with a
+      viewport (verified headless on sway at 1.25).
 - [ ] **External GPU** ([007](007-vulkan.md#to-verify-on-a-real-session)):
       move the main window to the eGPU's monitor and back (a new
       `VK: Using …` line in the log each time), then Disconnect while
