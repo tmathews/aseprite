@@ -79,13 +79,17 @@ tablet (pressure, buttons, cursors, scaling).
 - [ ] **Skia releases**: tag the `tmathews/skia` fork to rebuild the
       Vulkan package when Aseprite moves to a new Skia.
 
-## Outreach (the owner's call)
+## Upstream
 
-- [ ] Comment on aseprite/aseprite#3448 with links to the fork and these
-      notes.
-- [ ] Report upstream bugs found here, with fixes they can take:
-      - GPU texture uploads are never cached on Vulkan (every draw
-        uploads again) and the stolen texture is never deleted on GL
-        (`SkiaSurface::uploadBitmapAsTexture()`), laf commit
-        `[skia] Fix slow and leaking GPU texture uploads`.
-      - `int` overflow in `limit_least()` (`ui/fit_bounds.cpp`).
+The owner contacts the Aseprite team privately; nothing is posted on
+upstream's trackers. Fixes in this fork that also apply to upstream
+are documented here for them to find:
+
+- `SkiaSurface::uploadBitmapAsTexture()`: GPU textures were never
+  cached on Vulkan (every draw uploaded again) and, on GL, the stolen
+  texture is never deleted. Fixed with `SkImages::TextureFromImage()`
+  (laf commit `[skia] Fix slow and leaking GPU texture uploads`,
+  details in [007](007-vulkan.md)).
+- `int` overflow in `distance_squared()` / `limit_least()`
+  (`src/ui/fit_bounds.cpp`), only reachable with windows very far
+  apart (the fork's virtual window origins).
