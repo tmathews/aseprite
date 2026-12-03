@@ -32,6 +32,10 @@ notes ([README](README.md)).
 - [ ] **Touch screen** ([008](008-desktop-integration.md)): no device to
       test, and kosmos doesn't expose `wl_touch` yet.
 
+Found by the GUI tests on sway and fixed: a click right after a window
+under the pointer closed (without moving the mouse) went to the widget
+that was under the mouse before, even in another window.
+
 Confirmed on a real kosmos session: core window/input, HiDPI 150%
 (sharp), native and custom cursors, tabs, Vulkan rendering, portal file
 dialogs, clipboard, IME commit, multiple windows (menus, dialogs,
