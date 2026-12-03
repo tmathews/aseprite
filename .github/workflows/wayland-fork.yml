@@ -62,6 +62,8 @@ jobs:
     - name: GUI tests (sway)
       if: matrix.tests
       run: |
+        # sway has cap_sys_nice, which a container can't grant (EPERM on exec)
+        setcap -r /usr/bin/sway
         # sway shouldn't run as root
         useradd -m tester
         chmod -R a+rX "$GITHUB_WORKSPACE"
