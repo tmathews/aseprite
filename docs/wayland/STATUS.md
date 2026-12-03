@@ -84,7 +84,8 @@ tablet (pressure, buttons, cursors, scaling).
 - [ ] Comment on aseprite/aseprite#3448 with links to the fork and these
       notes.
 - [ ] Report upstream bugs found here, with fixes they can take:
-      - GPU texture uploads leak and flush on every upload
+      - GPU texture uploads are never cached on Vulkan (every draw
+        uploads again) and the stolen texture is never deleted on GL
         (`SkiaSurface::uploadBitmapAsTexture()`), laf commit
         `[skia] Fix slow and leaking GPU texture uploads`.
       - `int` overflow in `limit_least()` (`ui/fit_bounds.cpp`).

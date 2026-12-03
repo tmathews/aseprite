@@ -94,10 +94,18 @@ is on by default. Without a usable GPU the CPU is used.
 
 * **Texture uploads (upstream laf bug, fixed in `[skia] Fix slow and
   leaking GPU texture uploads`)**: `SkiaSurface::uploadBitmapAsTexture()`
-  used `GetBackendTextureFromImage()` + `BorrowTextureFrom()`, which
-  flushes on every upload and leaks the texture. Aseprite made ~8800
-  uploads before its first frame: on a real session the window took
-  seconds at 100% CPU to appear and everything lagged. With
+  used `GetBackendTextureFromImage()` (`MakeBackendTextureFromImage()`)
+  + `BorrowTextureFrom()`: upload, flush, copy, and steal the copy out
+  of Skia's management, then wrap it without ownership. On Vulkan the
+  steal always fails (`GrVkTexture::onStealBackendTexture()` returns
+  false), so `m_image` stayed null, nothing was cached, and every draw
+  uploaded again: Aseprite made ~8800 uploads before its first frame,
+  and on a real session the window took seconds at 100% CPU to appear
+  and everything lagged. On GL (not tested here) the steal succeeds
+  but the stolen texture is never deleted (Skia's release proc for GL
+  is a no-op; the owner must call `glDeleteTextures()`), so each upload
+  would leak a texture (from reading Skia m124, not measured). (The
+  commit title says "leaking"; on Vulkan nothing leaked.) With
   `SkImages::TextureFromImage()` startup is ~80 ms of CPU and frames
   take ~1 ms. Debug with `LAF_VK_TIMING=1` (per-frame timings on
   stderr).
