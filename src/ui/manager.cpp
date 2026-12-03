@@ -1492,6 +1492,9 @@ void Manager::_openWindow(Window* window, bool center)
       else
         spec.kind(os::WindowSpec::Kind::Utility);
 
+      if (window->popupSide() != os::WindowSpec::PopupSide::None)
+        spec.popupAnchor(window->popupAnchor(), window->popupSide());
+
 #if LAF_WINDOWS
       // Just in case we'll try to avoid using WinTab at all costs.
       spec.useTabletOptions(window->needsTabletPressure());

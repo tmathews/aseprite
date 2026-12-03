@@ -76,6 +76,25 @@ test_keyboard_and_menus() {
   check "still running" ase_alive
 }
 
+test_context_menu_flips() {
+  # A context menu near the bottom of the screen opens above the
+  # clicked point (xdg_positioner flip) instead of sliding over it.
+  ase_start "$INI_MULTI"
+  new_sprite
+  local x=270 y=$((CONTENT_H - 91)) # "Layer 1" in the timeline
+  inject key Tab sleep 800 move $x $y rclick sleep 1000
+  local anchor popup
+  anchor=$(grep -oE 'set_anchor_rect\([0-9]+, [0-9]+, 1, 1\)' "$RD/ase.log" | tail -1 | grep -oE '[0-9]+' | sed -n 2p)
+  popup=$(grep -oE 'xdg_popup#[0-9]+\.configure\(-?[0-9]+, -?[0-9]+, [0-9]+, [0-9]+\)' "$RD/ase.log" | tail -1 |
+            grep -oE '\-?[0-9]+' | tail -4 | tr '\n' ' ')
+  set -- $popup # x y w h
+  check "context menu anchored at the clicked point (y=${anchor:-?})" test -n "$anchor"
+  check "context menu flipped above it (y=${2:-?} h=${4:-?})" \
+    test -n "$anchor" -a "${2:-0}" -lt "$anchor" -a $((${2:-0} + ${4:-0})) -le $((anchor + 1))
+  inject key Escape
+  check "still running" ase_alive
+}
+
 test_clipboard() {
   ase_start "$INI_SINGLE"
   wl-copy --type image/png < "$ASE_DATA/icons/ase128.png"

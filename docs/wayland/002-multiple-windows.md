@@ -114,14 +114,23 @@ tooltips (the visible bug), then dialogs, then pinning.
 
 * `os::WindowSpec::Kind` is set in `ui::Manager::_openWindow()` with
   `dynamic_cast` (`MenuBoxWindow` → Menu, `TipWindow` → Tooltip,
-  `PopupWindow` → Popup, foreground → Dialog, else Utility). This is
-  simpler than passing anchors from `fit_bounds()`: the requested
-  frame is already relative to the parent display, so the backend
-  builds an `xdg_positioner` with a 1x1 anchor at that point (clamped
-  inside the parent, the rest goes in the offset) and lets the
-  compositor slide it on screen. Passing real anchors/gravity from
-  `fit_bounds()` is a possible improvement (flipping menus around the
-  menu item instead of sliding).
+  `PopupWindow` → Popup, foreground → Dialog, else Utility).
+* **Popup anchors** (`os::WindowSpec::popupAnchor(rect, side)`, set
+  from `ui::Window::setPopupAnchor()` in the `fit_bounds()` logic of
+  the caller): Aseprite can't flip popups itself on Wayland (it doesn't
+  know where its window is on the screen), the compositor can. The
+  backend makes the `xdg_positioner` from the anchor:
+
+  | Side | Used by | Anchor / gravity | Constraint adjustment |
+  |---|---|---|---|
+  | `Point` | context menus (`Menu::showPopup()`) | 1x1 at the click, top-left / bottom-right | flip X+Y, slide |
+  | `Below` | menu bar menus, combobox lists | item, bottom-left / bottom-right | flip Y, slide |
+  | `Right` | submenus | parent menu at the item's height, top-right / bottom-right (offset to align the first item) | flip X, slide |
+
+  Other popups (no anchor) use a 1x1 anchor at the requested frame
+  origin (clamped inside the parent, the rest goes in the offset) and
+  only slide. `test_context_menu_flips` checks a context menu at the
+  bottom opens above the clicked point.
 * Popups get an origin in the coordinate space of their top-level
   window (from `xdg_popup.configure`), so `frame()`, `contentRect()`
   and `System::mousePosition()` are consistent between the main window

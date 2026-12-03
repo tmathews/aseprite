@@ -10,7 +10,9 @@
 #pragma once
 
 #include "gfx/point.h"
+#include "gfx/rect.h"
 #include "obs/signal.h"
+#include "os/window_spec.h"
 #include "ui/close_event.h"
 #include "ui/event.h"
 #include "ui/hit_test_event.h"
@@ -65,6 +67,18 @@ public:
   bool isWantFocus() const { return m_isWantFocus; }
   bool isSizeable() const { return m_isSizeable; }
   bool isMoveable() const { return m_isMoveable; }
+
+  // For menus/popups with their own native window: what the window is
+  // attached to (in screen coordinates) and on which side it prefers
+  // to be. Some platforms (Wayland) need it to flip the popup to the
+  // other side when it doesn't fit (see os::WindowSpec::popupAnchor()).
+  void setPopupAnchor(const gfx::Rect& screenAnchor, os::WindowSpec::PopupSide side)
+  {
+    m_popupAnchor = screenAnchor;
+    m_popupSide = side;
+  }
+  const gfx::Rect& popupAnchor() const { return m_popupAnchor; }
+  os::WindowSpec::PopupSide popupSide() const { return m_popupSide; }
 
   // Use to inhibit buggy WinTab implementations that might crash
   // the whole program just calling WTOpen(). This must be called
@@ -142,6 +156,8 @@ private:
   bool m_needsTabletPressure : 1;
   int m_hitTest;
   gfx::Rect m_lastFrame;
+  gfx::Rect m_popupAnchor;
+  os::WindowSpec::PopupSide m_popupSide = os::WindowSpec::PopupSide::None;
 };
 
 } // namespace ui

@@ -49,23 +49,23 @@ tablet (pressure, buttons, cursors, scaling).
 
 ## To do
 
-- [ ] **Popup placement**: popups slide to stay on screen; menus should
-      flip around the item instead (pass anchors and gravity from
-      `ui::fit_bounds()` to the backend). [002](002-multiple-windows.md)
+- [x] **Popup placement**: menus, submenus, context menus, and
+      combobox lists flip around their item/point (anchors from
+      `ui::fit_bounds()` callers). [002](002-multiple-windows.md)
 - [ ] **Color management** (`color-management-v1`): every screen is
       assumed sRGB. Blocked on compositor support (kosmos doesn't have
       it).
 - [ ] **Tablet pads** (buttons/rings/strips) are ignored; pen
       tilt/rotation aren't in `os::Event` (Aseprite doesn't use them).
-- [ ] **Preedit when the focus moves**: if a text field loses the focus
-      while composing, the inserted preedit stays in it.
-      [006](006-text-input.md)
+- [x] **Preedit when the focus moves**: the composed text stays in the
+      field (commit on focus out); fcitx5 + mozc discards its
+      composition, so nothing is duplicated. [006](006-text-input.md)
 - [ ] **Pointer warp**: `setMousePosition()` does nothing
       (`pointer-warp-v1`); `System::mousePosition()` only knows positions
       inside our windows.
 - [ ] **Script dialogs** with multiple windows: untested.
-- [ ] **Skia pipeline cache**: Vulkan pipelines are compiled again on
-      each start (small delay on the first frames).
+- [x] **Skia pipeline cache**: saved per GPU/driver in
+      `$XDG_CACHE_HOME/aseprite/vulkan/`. [007](007-vulkan.md)
 
 ## Upkeep
 

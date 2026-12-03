@@ -701,6 +701,8 @@ void ComboBox::updateListBoxPos()
              [this](const gfx::Rect& workarea,
                     gfx::Rect& bounds,
                     std::function<gfx::Rect(Widget*)> getWidgetBounds) {
+               m_window->setPopupAnchor(getWidgetBounds(m_entry) | getWidgetBounds(m_button),
+                                        os::WindowSpec::PopupSide::Below);
                if (bounds.y2() > workarea.y2())
                  bounds.offset(0, -(bounds.h + getWidgetBounds(m_entry).h));
              });

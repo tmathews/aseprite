@@ -123,7 +123,12 @@ is on by default. Without a usable GPU the CPU is used.
   Android framework builds.
 * First frames are slower (Skia compiles its Vulkan pipelines), so
   input sent right at startup in tests can arrive before the window is
-  mapped.
+  mapped. Skia's compiled shaders and the `VkPipelineCache` data are
+  saved in `$XDG_CACHE_HOME/<app>/vulkan/<pipelineCacheUUID>.cache`
+  (`os/wayland/vulkan_cache.cpp`) when the device is destroyed (e.g.
+  on exit) and loaded on the next start. On RADV, which has its own
+  shader cache, the first five frames take ~0.65 ms instead of ~1.5 ms
+  to draw (3.6 ms without any cache).
 
 ## To verify on a real session
 

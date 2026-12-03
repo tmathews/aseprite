@@ -28,8 +28,13 @@ at all in step one).
   inserted as regular characters (the last one as a dead key, which the
   entry shows selected) and removed with backspaces when it changes or
   when the text is committed. When the field loses the focus mid-
-  composition the inserted preedit stays (we can't send backspaces to
-  the next field).
+  composition the inserted preedit stays as regular text, like
+  "commit on focus out" of the Windows IMEs (we can't remove it: the
+  backspaces would go to the next field). Verified with fcitx5 + mozc:
+  the input method discards its composition when the text input is
+  disabled, so the text isn't inserted again in the next field. An
+  input method that commits its composition on deactivation (ibus can)
+  might insert it again in the next field (untested).
 * **No commit loop**: input methods answer each `commit` (fcitx5 sends
   the preedit again), and showing that preedit moves the caret. So we
   only commit when the caret rectangle or the enabled state changes,

@@ -339,6 +339,10 @@ void Menu::showPopup(const gfx::Point& pos, Display* parentDisplay)
              [&window](const gfx::Rect& workarea,
                        gfx::Rect& bounds,
                        std::function<gfx::Rect(Widget*)> getWidgetBounds) {
+               // At the clicked point (bounds has the screen position
+               // here, before choose_side() moves it)
+               window.setPopupAnchor(gfx::Rect(bounds.origin(), gfx::Size(1, 1)),
+                                     os::WindowSpec::PopupSide::Point);
                choose_side(bounds, workarea, gfx::Rect(bounds.x - 1, bounds.y, 1, 1));
                add_scrollbars(&window, workarea, bounds, AddScrollBarsOption::IfNeeded);
              });
@@ -903,6 +907,7 @@ bool MenuItem::onProcessMessage(Message* msg)
                                         std::function<gfx::Rect(Widget*)> getWidgetBounds) {
             const gfx::Rect itemBounds = getWidgetBounds(this);
             if (inBar()) {
+              window->setPopupAnchor(itemBounds, os::WindowSpec::PopupSide::Below);
               bounds.x = std::clamp(itemBounds.x,
                                     workarea.x,
                                     std::max(workarea.x, workarea.x2() - bounds.w));
@@ -914,6 +919,10 @@ bool MenuItem::onProcessMessage(Message* msg)
                 scale = parentDisplay->scale();
 
               const gfx::Rect parentBounds = getWidgetBounds(this->window());
+              // Next to the parent menu, at the height of this item
+              window->setPopupAnchor(
+                gfx::Rect(parentBounds.x, itemBounds.y, parentBounds.w, itemBounds.h),
+                os::WindowSpec::PopupSide::Right);
               bounds.y = itemBounds.y - 3 * scale;
               choose_side(bounds, workarea, parentBounds);
             }
