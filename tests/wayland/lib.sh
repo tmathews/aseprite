@@ -31,6 +31,13 @@ build_tools() {
   cc -O1 -I"$TOOLS" -o "$TOOLS/fakeime" "$HERE/tools/fakeime.c" \
     "$TOOLS/input-method-unstable-v2.c" $flags \
     || die "cannot build fakeime"
+  local xdg_shell
+  xdg_shell="$(pkg-config --variable=pkgdatadir wayland-protocols)/stable/xdg-shell/xdg-shell.xml"
+  "$scanner" client-header "$xdg_shell" "$TOOLS/xdg-shell.h"
+  "$scanner" private-code "$xdg_shell" "$TOOLS/xdg-shell.c"
+  cc -O1 -I"$TOOLS" -o "$TOOLS/fakedrag" "$HERE/tools/fakedrag.c" "$TOOLS/xdg-shell.c" \
+    $(pkg-config --cflags --libs wayland-client) \
+    || die "cannot build fakedrag"
 }
 
 # ---------------------------------------------------------------------

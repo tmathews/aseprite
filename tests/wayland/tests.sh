@@ -130,7 +130,30 @@ test_input_method() {
   "$TOOLS/fakeime" "にほんご" "日本語" 1000 > "$RD/ime.log" 2>&1
   check "text-input enabled in a text field" grep -q activated "$RD/ime.log"
   check "preedit and commit sent" grep -q committed "$RD/ime.log"
+  # Each app commit makes the input method resend the preedit; the
+  # app must not commit again in response (endless loop, see 006).
+  local resent
+  resent=$(sed -n 's/^preedit resent \([0-9]*\) times/\1/p' "$RD/ime.log")
+  check "no commit loop with the input method (${resent:-?} resends)" test "${resent:-1000}" -lt 30
   inject key Escape
+  check "still running" ase_alive
+}
+
+test_drop_image_from_browser() {
+  # Like dragging an image from Firefox: an http URL (not a local file)
+  # and the image itself. sway only (we need to place the source window).
+  [ "$COMPOSITOR" = sway ] || { echo "  SKIP (needs sway)"; return; }
+  ase_start "$INI_SINGLE" --verbose
+  "$TOOLS/fakedrag" "$ASE_DATA/icons/ase64.png" > "$RD/drag.log" 2>&1 &
+  local drag_pid=$!
+  for _ in $(seq 1 50); do grep -q ready "$RD/drag.log" && break; sleep 0.1; done
+  sleep 0.5
+  inject move 1150 650 down sleep 200 move 1100 600 sleep 100 move 800 400 sleep 100 \
+    move 500 300 sleep 100 move 480 310 sleep 300 up sleep 1500
+  wait "$drag_pid" 2> /dev/null
+  check "drag accepted (finished)" grep -q finished "$RD/drag.log"
+  check "image received" grep -q 'send image/png' "$RD/drag.log"
+  check "new sprite from the image" grep -q 'set_title("Sprite-0001' "$RD/ase.log"
   check "still running" ase_alive
 }
 

@@ -9,40 +9,44 @@ notes ([README](README.md)).
       barrel buttons, cursors, positions at 150% (#4581), and the stylus
       while the mouse is over another window (#5917) confirmed.
 - [ ] **Tablet eraser end**: needs a pen with an eraser.
-- [ ] **External GPU** ([007](007-vulkan.md#to-verify-on-a-real-session)):
-      move the main window to the eGPU's monitor and back (a new
-      `VK: Using …` line in the log each time), then Disconnect while
-      Aseprite renders on the internal GPU.
-- [ ] **Touchpad pinch** ([008](008-desktop-integration.md)): zooms the
-      canvas.
+- [ ] **External GPU disconnect** ([007](007-vulkan.md#to-verify-on-a-real-session)):
+      Disconnect while Aseprite renders on the internal GPU (moving
+      between GPUs is confirmed).
 - [ ] **Eyedropper outside the window** ([008](008-desktop-integration.md)):
-      drag from the foreground color, release outside Aseprite, pick a
-      color with the portal (xdg-desktop-portal-wlr).
-- [ ] **App icon** ([008](008-desktop-integration.md)) shown by the
-      compositor.
-- [ ] **IME preedit** ([006](006-text-input.md)): composing text is shown
-      while typing.
+      Aseprite calls the portal, but on the live kosmos session
+      xdg-desktop-portal-wlr fails (`slurp -p` returns no point; works
+      on a headless kosmos). Tracked in kosmos `.bugs` #y8j1.
+- [ ] **IME preedit with fcitx5 + mozc** ([006](006-text-input.md)): it
+      disconnected Aseprite (endless commit loop); fixed and verified
+      headless with a real fcitx5 + mozc on sway. Retest on kosmos.
 - [ ] **Focus with multiple windows** ([008](008-desktop-integration.md)):
       after creating a sprite (Preview window opens), the main window
       has the keyboard focus.
-- [ ] **Drag & drop** ([003](003-clipboard-dnd.md)): a file from a file
-      manager onto the window.
-- [ ] **GPU acceleration at 150%** ([007](007-vulkan.md)): sharp, no
-      glitches, resizing is smooth.
+- [ ] **Drag & drop** ([003](003-clipboard-dnd.md)): an image from
+      Firefox did nothing (only local files were supported); now the
+      image itself is used (verified headless). Retest from Firefox, and
+      a file from a file manager.
 - [ ] **Touch screen** ([008](008-desktop-integration.md)): no device to
       test, and kosmos doesn't expose `wl_touch` yet.
 
 Fixed and confirmed: custom cursors were blurry at 125% (now shown 1:1
 with a viewport).
 
+Fixed: when the compositor closes the connection, Aseprite exits with
+"Lost connection with the Wayland compositor: ..." (with the protocol
+error if there is one) instead of crashing in static destructors
+(GPU resources released after their Vulkan device).
+
 Found by the GUI tests on sway and fixed: a click right after a window
 under the pointer closed (without moving the mouse) went to the widget
 that was under the mouse before, even in another window.
 
 Confirmed on a real kosmos session: core window/input, HiDPI 150%
-(sharp), native and custom cursors, tabs, Vulkan rendering, portal file
+(sharp), native and custom cursors, tabs, Vulkan rendering (sharp at
+125%, smooth resizing), moving between GPUs (eGPU), portal file
 dialogs, clipboard, IME commit, multiple windows (menus, dialogs,
-dropdowns, color popup pinning).
+dropdowns, color popup pinning), touchpad pinch zoom, app icon,
+tablet (pressure, buttons, cursors, scaling).
 
 ## To do
 

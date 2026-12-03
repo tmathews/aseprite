@@ -1,5 +1,6 @@
 // Fake input method (input-method-v2) for tests: when a text field is
-// activated, sends a preedit string, waits, then commits a string.
+// activated, sends a preedit string (again each time the app commits
+// its state, as fcitx5 does), waits, then commits a string.
 // usage: fakeime PREEDIT COMMIT [delay_ms]
 #define _GNU_SOURCE
 #include <stdio.h>
@@ -81,7 +82,23 @@ int main(int argc, char** argv)
   wl_display_roundtrip(dpy);
   printf("preedit sent\n");
   fflush(stdout);
-  msleep(delay);
+
+  // Like fcitx5, send the preedit again each time the app commits its
+  // state (e.g. a new cursor rectangle). An app that commits in
+  // response to that loops forever.
+  int resent = 0, seen = done_count;
+  for (int t = 0; t < delay; t += 10) {
+    wl_display_roundtrip(dpy);
+    if (done_count != seen && resent < 1000) {
+      seen = done_count;
+      zwp_input_method_v2_set_preedit_string(im, argv[1], 0, (int)strlen(argv[1]));
+      zwp_input_method_v2_commit(im, serial);
+      ++resent;
+    }
+    msleep(10);
+  }
+  printf("preedit resent %d times\n", resent);
+  fflush(stdout);
 
   zwp_input_method_v2_set_preedit_string(im, "", 0, 0);
   zwp_input_method_v2_commit_string(im, argv[2]);

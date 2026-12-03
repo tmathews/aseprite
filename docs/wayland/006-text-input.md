@@ -30,6 +30,14 @@ at all in step one).
   when the text is committed. When the field loses the focus mid-
   composition the inserted preedit stays (we can't send backspaces to
   the next field).
+* **No commit loop**: input methods answer each `commit` (fcitx5 sends
+  the preedit again), and showing that preedit moves the caret. So we
+  only commit when the caret rectangle or the enabled state changes,
+  and an identical preedit isn't inserted again. Before this, fcitx5 +
+  mozc made ~1,750 commits in a few seconds and kosmos (Smithay)
+  disconnected Aseprite when its event buffer filled up ("Broken
+  pipe"). The fake input method of `tests/wayland` resends the preedit
+  on each commit to catch this.
 
 ## Results (headless, us-intl keymap from the virtual keyboard)
 

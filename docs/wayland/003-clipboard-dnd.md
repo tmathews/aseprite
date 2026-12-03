@@ -43,6 +43,18 @@ connection. Drag & drop uses the same `wl_data_device`.
 | `wl-paste --type image/png` | Correct PNG |
 | Text both ways (entry fields) | Works, five text MIME types offered |
 
+## Images from web browsers
+
+Firefox offers a dragged image as its `https://` URL (`text/uri-list`,
+not a local file) and as `image/png`. When the URI list has no local
+files, the drop uses the first of `image/png`, `image/jpeg`,
+`image/gif`, `image/bmp` (decoded with Skia's codecs,
+`os::default_decode_*()` in `os/wayland/decode.cpp`), and Aseprite
+opens it as a new sprite (or a new layer when dropped on the
+timeline), as it does on Windows and macOS. The offered types are
+logged with `--verbose` ("WL: Drop offered as: ..."). Tested with
+`tools/fakedrag.c` on sway (`test_drop_image_from_browser`).
+
 ## Pitfalls
 
 * Copying an empty `clip::image` allocates a zero-sized buffer and
