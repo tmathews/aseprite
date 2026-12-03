@@ -9,17 +9,17 @@ notes ([README](README.md)).
       barrel buttons, cursors, positions at 150% (#4581), and the stylus
       while the mouse is over another window (#5917) confirmed.
 - [ ] **Tablet eraser end**: needs a pen with an eraser.
-- [ ] **External GPU** ([007](007-vulkan.md#to-verify-on-a-real-session)):
-      moving back from the eGPU crashed (cached textures outlived the
-      old GPU's device); fixed. Retest moving to the eGPU and back, then
-      Disconnect while Aseprite renders on the internal GPU.
+- [x] **External GPU** ([007](007-vulkan.md#to-verify-on-a-real-session)):
+      moving to the eGPU and back (the crash moving back is fixed,
+      confirmed).
+- [ ] **eGPU Disconnect** while Aseprite renders on the internal GPU.
 - [ ] **Eyedropper outside the window** ([008](008-desktop-integration.md)):
       Aseprite calls the portal, but on the live kosmos session
       xdg-desktop-portal-wlr fails (`slurp -p` returns no point; works
       on a headless kosmos). Tracked in kosmos `.bugs` #y8j1.
-- [ ] **IME preedit with fcitx5 + mozc** ([006](006-text-input.md)): it
-      disconnected Aseprite (endless commit loop); fixed and verified
-      headless with a real fcitx5 + mozc on sway. Retest on kosmos.
+- [x] **IME preedit with fcitx5 + mozc** ([006](006-text-input.md)): the
+      endless commit loop that disconnected Aseprite is fixed (confirmed
+      on kosmos).
 - [ ] **Focus with multiple windows** ([008](008-desktop-integration.md)):
       after creating a sprite (Preview window opens), the main window
       has the keyboard focus.
