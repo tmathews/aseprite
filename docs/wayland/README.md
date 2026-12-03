@@ -1,6 +1,6 @@
 # Native Wayland support
 
-**What's left to test and to do: [STATUS.md](STATUS.md).**
+**Building and installing: [INSTALL.md](INSTALL.md). What's left to test and to do: [STATUS.md](STATUS.md).**
 
 This fork adds a native Wayland backend to laf (`laf/os/wayland`) so
 Aseprite runs without X11 or XWayland.
@@ -19,21 +19,13 @@ aseprite repository you cloned.
 
 ## Building
 
-Build exactly as described in [INSTALL.md](../../INSTALL.md), cloning
-this fork instead of upstream:
+**Users:** follow [INSTALL.md](INSTALL.md) (dependencies, Skia, build
+commands, installing for your user, troubleshooting).
 
-```sh
-git clone --recursive -b wayland https://github.com/tmathews/aseprite.git
-```
-
-Extra dependencies for the Wayland backend: `wayland` (client and
-cursor libraries, `wayland-scanner`), `wayland-protocols`, and
-`libxkbcommon`. On Arch: `pacman -S wayland wayland-protocols
-libxkbcommon`; on Debian/Ubuntu: `apt install libwayland-dev
-wayland-protocols libxkbcommon-dev`.
-
-The fork defaults to `-DLAF_LINUX_BACKEND=wayland`. Pass
-`-DLAF_LINUX_BACKEND=x11` to build upstream's X11 backend instead.
+**Developers:** the fork defaults to `-DLAF_LINUX_BACKEND=wayland`;
+pass `-DLAF_LINUX_BACKEND=x11` to build upstream's X11 backend. The
+headless GUI tests are in [tests/wayland](../../tests/wayland/README.md)
+and run in CI ([`.github/workflows/wayland-fork.yml`](../../.github/workflows/wayland-fork.yml)).
 
 ## Status
 

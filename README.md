@@ -6,6 +6,10 @@
 > endorsed by Igara Studio. Get the official program at
 > [aseprite.org](https://www.aseprite.org/) and support its developers.
 >
+> **Want to run Aseprite natively on Wayland?** Follow
+> **[Building and installing](docs/wayland/INSTALL.md)** (dependencies,
+> build commands, installing it for your user, and troubleshooting).
+>
 > * **Build from source only.** Aseprite is licensed under its
 >   [EULA](EULA.txt); this fork does not and will not distribute
 >   binaries.
@@ -16,8 +20,9 @@
 >   design note in [docs/wayland](docs/wayland/README.md) so it can be
 >   reimplemented independently.
 >
-> See [docs/wayland](docs/wayland/README.md) for status and build
-> notes. The original README follows.
+> See [docs/wayland](docs/wayland/README.md) for the design notes and
+> [STATUS.md](docs/wayland/STATUS.md) for what's tested and what's
+> left. The original README follows.
 
 # Aseprite
 
