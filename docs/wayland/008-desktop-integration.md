@@ -1,6 +1,7 @@
 # 008: Eyedropper, app icon, activation, gestures, touch
 
-Status: implemented. Eyedropper tested headless against a fake portal;
+Status: implemented. Eyedropper tested headless against a fake portal
+and live with kosmos's own picker (its Screenshot portal backend);
 icon, activation and the pinch gesture object verified in the protocol
 log; pinch needs a real touchpad; touch is untested (no touch screen,
 and kosmos (the fork author's private compositor) doesn't expose `wl_touch` yet).
