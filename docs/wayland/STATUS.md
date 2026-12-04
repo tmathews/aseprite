@@ -75,7 +75,9 @@ tablet (pressure, buttons, cursors, scaling).
       headless GUI tests ([tests/wayland](../../tests/wayland/README.md))
       on sway on each push. Run them locally on kosmos with
       `tests/wayland/run.sh -a build/bin/aseprite`.
-- [ ] **Rebase** on upstream `main` regularly.
+- [x] **Upstream sync**: upstream `main` is merged daily and tested
+      before it lands ([upstream-sync.md](upstream-sync.md)); needs the
+      `SYNC_TOKEN` secret.
 - [ ] **Skia releases**: tag the `tmathews/skia` fork to rebuild the
       Vulkan package when Aseprite moves to a new Skia.
 

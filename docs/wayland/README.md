@@ -26,6 +26,7 @@ commands, installing for your user, troubleshooting).
 pass `-DLAF_LINUX_BACKEND=x11` to build upstream's X11 backend. The
 headless GUI tests are in [tests/wayland](../../tests/wayland/README.md)
 and run in CI ([`.github/workflows/wayland-fork.yml`](../../.github/workflows/wayland-fork.yml)).
+Upstream `main` is merged automatically: see [upstream-sync.md](upstream-sync.md).
 
 ## Status
 

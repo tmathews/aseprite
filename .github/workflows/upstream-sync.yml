@@ -1,0 +1,113 @@
+# Keeps the fork up to date with upstream Aseprite: merges upstream
+# `main` (and the laf/clip commits it pins) into the `wayland` branches
+# of tmathews/aseprite, laf and clip, tests the result with the normal
+# CI, and only then updates `wayland`. Conflicts, a Skia version change,
+# or failing tests open an issue instead. See docs/wayland/upstream-sync.md.
+name: Upstream sync
+on:
+  schedule:
+    - cron: '23 7 * * *' # Daily
+  workflow_dispatch:
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.sync.outputs.changed }}
+      problem: ${{ steps.sync.outputs.problem }}
+      summary: ${{ steps.sync.outputs.summary }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        sparse-checkout: .github/scripts
+    - name: Merge upstream into sync/upstream
+      id: sync
+      env:
+        GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+      run: |
+        if [ -z "$GH_TOKEN" ]; then
+          echo "::error::The SYNC_TOKEN secret is missing (see docs/wayland/upstream-sync.md)"
+          exit 1
+        fi
+        .github/scripts/upstream-sync.sh prepare
+        cat "$GITHUB_OUTPUT" >> "$GITHUB_STEP_SUMMARY"
+
+  test:
+    needs: prepare
+    if: needs.prepare.outputs.changed == 'true'
+    uses: ./.github/workflows/wayland-fork.yml
+    with:
+      ref: sync/upstream
+
+  promote:
+    needs: [prepare, test]
+    if: needs.prepare.outputs.changed == 'true' && needs.test.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        sparse-checkout: .github/scripts
+    - name: Fast-forward wayland
+      env:
+        GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+      run: .github/scripts/upstream-sync.sh promote
+    - name: Disable workflows added by upstream
+      env:
+        GH_TOKEN: ${{ secrets.SYNC_TOKEN }}
+      run: |
+        # Only our own workflows should run in the forks
+        for repo in aseprite laf clip; do
+          gh workflow list --repo "tmathews/$repo" --all --json id,path,state \
+            --jq '.[] | select(.state == "active") | "\(.id) \(.path)"' |
+          while read -r id path; do
+            case "$repo:$path" in
+              aseprite:.github/workflows/wayland-fork.yml|aseprite:.github/workflows/upstream-sync.yml) ;;
+              *) echo "Disabling $repo $path"; gh workflow disable "$id" --repo "tmathews/$repo" ;;
+            esac
+          done
+        done
+    - name: Summary
+      env:
+        SUMMARY: ${{ needs.prepare.outputs.summary }}
+      run: |
+        echo "Merged upstream ($SUMMARY)" >> "$GITHUB_STEP_SUMMARY"
+
+  report:
+    needs: [prepare, test, promote]
+    if: >-
+      always() && (needs.prepare.result == 'failure' || needs.prepare.outputs.problem != '' ||
+      needs.test.result == 'failure' || needs.promote.result == 'failure')
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+    - name: Open or update the sync issue
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PROBLEM: ${{ needs.prepare.outputs.problem }}
+        PREPARE: ${{ needs.prepare.result }}
+        TEST: ${{ needs.test.result }}
+        PROMOTE: ${{ needs.promote.result }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: |
+        if [ -n "$PROBLEM" ]; then
+          reason="$PROBLEM"
+        elif [ "$TEST" = failure ]; then
+          reason="The merge of upstream builds or tests fail (branches \`sync/upstream\` in aseprite, laf and clip)."
+        elif [ "$PROMOTE" = failure ]; then
+          reason="Couldn't fast-forward \`wayland\` (did someone push to it meanwhile?). The next run merges again."
+        else
+          reason="The sync failed before merging (job result: $PREPARE)."
+        fi
+        body="$(printf '%s\n\nRun: %s\n\nSee docs/wayland/upstream-sync.md for how to fix it by hand.' "$reason" "$RUN_URL")"
+        number=$(gh issue list --repo "$GITHUB_REPOSITORY" --label upstream-sync --state open --json number --jq '.[0].number')
+        if [ -n "$number" ]; then
+          gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "$body"
+        else
+          gh issue create --repo "$GITHUB_REPOSITORY" --label upstream-sync \
+            --title "Upstream sync needs attention" --body "$body"
+        fi

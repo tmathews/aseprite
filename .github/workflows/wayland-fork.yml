@@ -5,8 +5,17 @@
 name: Wayland fork
 on:
   push:
+    branches-ignore: ['sync/**'] # Tested by upstream-sync.yml
   pull_request:
   workflow_dispatch:
+  # Called by upstream-sync.yml to test the merge before it lands
+  workflow_call:
+    inputs:
+      ref:
+        description: Branch to build and test
+        type: string
+        required: false
+        default: ''
 jobs:
   build:
     name: ${{ matrix.name }}
@@ -40,6 +49,7 @@ jobs:
           sway grim wl-clipboard python-gobject
     - uses: actions/checkout@v4
       with:
+        ref: ${{ inputs.ref }}
         submodules: recursive
     - name: Download Skia
       run: |
