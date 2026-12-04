@@ -1,7 +1,7 @@
 # 001: Core Wayland backend
 
 Status: step one implemented (laf `os/wayland`), tested on a headless
-kosmos compositor. See [Results](#results) for what was verified and
+kosmos (the fork author's private compositor). See [Results](#results) for what was verified and
 what is still missing.
 
 ## Goal

@@ -204,7 +204,7 @@ optional; without it the related feature is missing or simpler:
 | `zwp_pointer_gestures_v1` | Touchpad pinch to zoom |
 | `linux-dmabuf` feedback | Following the compositor to another GPU |
 
-It's developed on the kosmos compositor and tested on sway (the
+It's developed on kosmos (the fork author's private compositor) and tested on sway (the
 automated tests run on sway in CI).
 
 ## Troubleshooting

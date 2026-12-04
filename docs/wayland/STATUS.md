@@ -15,7 +15,7 @@ notes ([README](README.md)).
       rendering works on it.
 - [ ] **eGPU Disconnect** while Aseprite renders on the internal GPU.
 - [ ] **Eyedropper outside the window** ([008](008-desktop-integration.md)):
-      Aseprite calls the portal, but on the live kosmos session
+      Aseprite calls the portal, but on a live session of kosmos (the fork author's private compositor)
       xdg-desktop-portal-wlr fails (`slurp -p` returns no point; works
       on a headless kosmos). Tracked in kosmos `.bugs` #y8j1.
 - [x] **IME preedit with fcitx5 + mozc** ([006](006-text-input.md)): the

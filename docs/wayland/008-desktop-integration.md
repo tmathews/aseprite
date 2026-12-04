@@ -3,7 +3,7 @@
 Status: implemented. Eyedropper tested headless against a fake portal;
 icon, activation and the pinch gesture object verified in the protocol
 log; pinch needs a real touchpad; touch is untested (no touch screen,
-and kosmos doesn't expose `wl_touch` yet).
+and kosmos (the fork author's private compositor) doesn't expose `wl_touch` yet).
 
 ## Eyedropper outside our windows
 

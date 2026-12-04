@@ -49,8 +49,8 @@ and Debian 12 are too old).
 
 ## Status
 
-* Developed on the kosmos compositor and tested on sway (the automated
-  tests run on sway). Tested with AMD (Mesa RADV) and NVIDIA
+* Developed on the author's private compositor and tested on sway (the
+  automated tests run on sway). Tested with AMD (Mesa RADV) and NVIDIA
   (proprietary driver) GPUs.
 * **GNOME**: works, but the window has no title bar (GNOME doesn't
   support server-side decorations and this fork doesn't draw its own).

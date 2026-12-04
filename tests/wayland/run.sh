@@ -10,7 +10,10 @@ set -u
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
 
-COMPOSITOR=${COMPOSITOR:-kosmos}
+# kosmos is the fork author's private compositor; others use sway
+if [ -z "${COMPOSITOR:-}" ]; then
+  if command -v kosmos > /dev/null; then COMPOSITOR=kosmos; else COMPOSITOR=sway; fi
+fi
 ASE=${ASE:-$ROOT/build/bin/aseprite}
 while getopts "c:a:k" opt; do
   case $opt in

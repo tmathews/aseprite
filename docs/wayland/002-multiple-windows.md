@@ -1,7 +1,7 @@
 # 002: Popups and multiple windows
 
 Status: implemented, tested headless with `multiple_windows = true`;
-color popup pinning confirmed on a real kosmos session. Builds on [001](001-core-backend.md).
+color popup pinning confirmed on a real session of kosmos (the fork author's private compositor). Builds on [001](001-core-backend.md).
 
 Related issues: #3030, #3255, #2920, and the Sway/niri
 centered-menu reports in #3448.

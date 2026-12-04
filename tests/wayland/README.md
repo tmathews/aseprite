@@ -8,10 +8,13 @@ the Wayland protocol log (`WAYLAND_DEBUG`), files, the clipboard, and
 screenshots (`grim`).
 
 ```sh
-tests/wayland/run.sh -a build/bin/aseprite            # kosmos (default)
+tests/wayland/run.sh -a build/bin/aseprite            # kosmos if installed, else sway
 tests/wayland/run.sh -c sway -a build/bin/aseprite    # sway (used in CI)
 tests/wayland/run.sh -k -a build/bin/aseprite test_draw   # one test, keep logs
 ```
+
+(kosmos is the fork author's private compositor; everyone else uses
+sway.)
 
 Requirements: `kosmos` or `sway`, `grim`, `wl-clipboard`, `dbus-daemon`,
 Python 3 with GObject introspection (`python-gobject`), a C compiler,

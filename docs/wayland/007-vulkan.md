@@ -1,6 +1,6 @@
 # 007: GPU acceleration with Vulkan
 
-Status: implemented, tested headless (kosmos with its Vulkan renderer,
+Status: implemented, tested headless (kosmos (the fork author's private compositor) with its Vulkan renderer,
 AMD Radeon 780M / RADV). Not tested on a real session yet.
 
 The fork has no EGL/OpenGL path: GPU acceleration ("Edit >
