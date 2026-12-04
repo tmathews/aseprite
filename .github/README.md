@@ -1,4 +1,4 @@
-# Aseprite with native Wayland support (unofficial fork)
+# Aseprite for Wayland Linux
 
 [![Wayland fork CI](https://github.com/tmathews/aseprite/actions/workflows/wayland-fork.yml/badge.svg?branch=wayland)](https://github.com/tmathews/aseprite/actions/workflows/wayland-fork.yml)
 [![Upstream sync](https://github.com/tmathews/aseprite/actions/workflows/upstream-sync.yml/badge.svg)](https://github.com/tmathews/aseprite/actions/workflows/upstream-sync.yml)
@@ -60,15 +60,6 @@ and Debian 12 are too old).
 
 Details, what's been tested on real hardware, and what's left to do:
 [docs/wayland/STATUS.md](../docs/wayland/STATUS.md).
-
-## How it stays up to date
-
-The fork follows upstream Aseprite's stable `main` branch: every day
-upstream is merged into the `wayland` branch and only lands after the
-builds and headless GUI tests pass
-([how it works](../docs/wayland/upstream-sync.md)). The Wayland backend
-lives in the [laf fork](https://github.com/tmathews/laf/tree/wayland)
-(`os/wayland`), which is a submodule of this repository.
 
 ## Reporting problems
 
